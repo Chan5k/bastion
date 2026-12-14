@@ -1,0 +1,56 @@
+{
+  "name": "bastion-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Android application protection, licensing and build security platform.",
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/dashboard",
+    "apps/docs",
+    "workers/*",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "api:docs": "tsx tools/export-customer-api.ts",
+    "aegis:build": "node tools/aegis-build.mjs",
+    "aegis:scan": "tsx tools/aegis-scan.ts",
+    "aegis:benchmark": "tsx tools/aegis-benchmark.ts",
+    "aegis:runner": "tsx tools/aegis-runner.ts",
+    "aegis:status": "tsx tools/aegis-record-status.ts",
+    "aegis:typecheck-tools": "tsc -p tools/tsconfig.aegis.json",
+    "aegis:evaluate-owasp": "tsx tools/aegis-evaluate-owasp.ts",
+    "aegis:evaluate-juliet": "tsx tools/aegis-evaluate-juliet.ts",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "npm run migrate -w @bastion/database",
+    "db:bootstrap-admins": "npm run bootstrap:admins -w @bastion/database",
+    "db:seed": "npm run seed -w @bastion/database",
+    "dev:api": "npm run dev -w @bastion/api",
+    "dev:worker": "npm run dev -w @bastion/protection-worker",
+    "dev:sentinel": "npm run dev -w @bastion/sentinel-worker",
+    "dev:dashboard": "npm run dev -w @bastion/dashboard",
+    "dev:docs": "npm run dev -w @bastion/docs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@typescript-eslint/parser": "^8.70.0",
+    "@types/node": "^22.10.2",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.4.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.4.3",
+    "vitest": "^4.1.11"
+  }
+}

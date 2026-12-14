@@ -1,0 +1,118 @@
+# Merge after docker-compose.yml and infrastructure/docker/sentinel.compose.yml.
+services:
+  postgres:
+    ports: !reset []
+    environment:
+      POSTGRES_USER: ${BASTION_POSTGRES_USER:?Set BASTION_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${BASTION_POSTGRES_PASSWORD:?Set BASTION_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${BASTION_POSTGRES_DB:-bastion}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+
+  minio:
+    ports: !reset []
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD}
+    networks: [default, customer-edge]
+
+  minio-init:
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?Set S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY}
+      S3_BUCKET_UPLOADS: ${S3_BUCKET_UPLOADS:-bastion-uploads}
+      S3_BUCKET_ARTIFACTS: ${S3_BUCKET_ARTIFACTS:-bastion-artifacts}
+      SENTINEL_BUCKET_INPUTS: ${SENTINEL_BUCKET_INPUTS:-bastion-sentinel-inputs}
+      SENTINEL_BUCKET_REPORTS: ${SENTINEL_BUCKET_REPORTS:-bastion-sentinel-reports}
+    entrypoint: ['/bin/sh', '/bootstrap/bootstrap-minio.sh']
+    volumes:
+      - ./infrastructure/docker/bootstrap-minio.sh:/bootstrap/bootstrap-minio.sh:ro
+
+  sentinel-storage-init:
+    profiles: ['sentinel']
+    environment:
+      S3_ACCESS_KEY_ID: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER}
+      S3_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD}
+
+  api:
+    ports: !reset []
+    env_file: !reset []
+    user: node
+    read_only: true
+    tmpfs: ['/tmp:size=256m,mode=1777']
+    security_opt: ['no-new-privileges:true']
+    cap_drop: ['ALL']
+    environment:
+      NODE_ENV: production
+      npm_config_cache: /tmp/npm-cache
+      DATABASE_URL: ${BASTION_DATABASE_URL:?Set BASTION_DATABASE_URL}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?Set DATA_ENCRYPTION_KEY}
+      WORKER_API_TOKEN: ${WORKER_API_TOKEN:?Set WORKER_API_TOKEN}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set HTTPS dashboard origins}
+      API_TRUST_PROXY: ${BASTION_EDGE_PROXY_IP:-172.31.79.2}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:?Set PUBLIC_APP_URL}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:?Set PUBLIC_API_URL}
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:?Set the public HTTPS storage origin}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?Set S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY}
+      S3_BUCKET_UPLOADS: ${S3_BUCKET_UPLOADS:-bastion-uploads}
+      S3_BUCKET_ARTIFACTS: ${S3_BUCKET_ARTIFACTS:-bastion-artifacts}
+      UPLOAD_MAX_BYTES: ${UPLOAD_MAX_BYTES:-268435456}
+      SENTINEL_AI_ENABLED: ${SENTINEL_AI_ENABLED:-false}
+      SENTINEL_AI_MODEL: ${SENTINEL_AI_MODEL:-gemini-3.8-flash}
+      SENTINEL_AI_PAID_PROCESSING_APPROVED: ${SENTINEL_AI_PAID_PROCESSING_APPROVED:-false}
+      SENTINEL_MAX_INPUT_BYTES: ${SENTINEL_MAX_INPUT_BYTES:-33554432}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      SENTINEL_STRIPE_PRICE_PROFESSIONAL: ${SENTINEL_STRIPE_PRICE_PROFESSIONAL:-}
+      SENTINEL_STRIPE_PRICE_ENTERPRISE: ${SENTINEL_STRIPE_PRICE_ENTERPRISE:-}
+    networks: [default, customer-edge]
+
+  protection-worker:
+    environment:
+      WORKER_API_TOKEN: ${WORKER_API_TOKEN:?Set WORKER_API_TOKEN}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?Set S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY}
+    cap_drop: ['ALL']
+
+  sentinel-worker:
+    environment:
+      DATABASE_URL: ${SENTINEL_DATABASE_URL:-${BASTION_DATABASE_URL}}
+
+  ingress:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      BASTION_API_HOST: ${BASTION_API_HOST:?Set BASTION_API_HOST}
+      BASTION_STORAGE_HOST: ${BASTION_STORAGE_HOST:?Set BASTION_STORAGE_HOST}
+      BASTION_TLS_MODE: ${BASTION_TLS_MODE:?Set an ACME account email or internal for rehearsal}
+      S3_BUCKET_UPLOADS: ${S3_BUCKET_UPLOADS:-bastion-uploads}
+      S3_BUCKET_ARTIFACTS: ${S3_BUCKET_ARTIFACTS:-bastion-artifacts}
+    ports:
+      - '${BASTION_INGRESS_BIND:-0.0.0.0}:${BASTION_HTTP_PORT:-80}:80'
+      - '${BASTION_INGRESS_BIND:-0.0.0.0}:${BASTION_HTTPS_PORT:-443}:443'
+    volumes:
+      - ./infrastructure/docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ingress_data:/data
+      - ingress_config:/config
+    networks:
+      customer-edge:
+        ipv4_address: ${BASTION_EDGE_PROXY_IP:-172.31.79.2}
+    security_opt: ['no-new-privileges:true']
+
+networks:
+  customer-edge:
+    ipam:
+      config:
+        - subnet: ${BASTION_EDGE_SUBNET:-172.31.79.0/24}
+          ip_range: ${BASTION_EDGE_DYNAMIC_RANGE:-172.31.79.128/25}
+
+volumes:
+  ingress_data:
+  ingress_config:

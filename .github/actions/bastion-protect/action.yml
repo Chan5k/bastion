@@ -1,0 +1,75 @@
+name: 'Bastion Protect'
+description: 'Protect a Java/Android artifact with Bastion and upload the result.'
+inputs:
+  api-url:
+    description: 'Bastion API base URL'
+    required: true
+  api-key:
+    description: 'Project-scoped Bastion API key (use a repository secret)'
+    required: true
+  project:
+    description: 'Project id; optional for a project-scoped key'
+    required: false
+  file:
+    description: 'Path to a Gradle source .zip, JVM .jar, or .aar to protect'
+    required: true
+  profile:
+    description: 'Protection profile id; defaults to the project default'
+    required: false
+  output:
+    description: 'Output kind: aab, apk, or jar'
+    required: false
+    default: 'aab'
+  out:
+    description: 'Directory to receive protected artifacts'
+    required: false
+    default: 'bastion-artifacts'
+  artifact-name:
+    description: 'Name of the uploaded workflow artifact'
+    required: false
+    default: 'bastion-protected'
+  fail-on-score:
+    description: 'Fail when the Bastion security score is below this value'
+    required: false
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Install Bastion CLI
+      shell: bash
+      env:
+        BASTION_ACTION_ROOT: ${{ github.action_path }}/../../..
+      run: npm ci --prefix "$BASTION_ACTION_ROOT" --ignore-scripts
+    - name: Build Bastion CLI
+      shell: bash
+      env:
+        BASTION_ACTION_ROOT: ${{ github.action_path }}/../../..
+      run: npm run --prefix "$BASTION_ACTION_ROOT" build -w @bastion/cli
+    - name: Protect artifact
+      shell: bash
+      env:
+        BASTION_ACTION_ROOT: ${{ github.action_path }}/../../..
+        BASTION_API_URL: ${{ inputs.api-url }}
+        BASTION_API_KEY: ${{ inputs.api-key }}
+        BASTION_PROJECT: ${{ inputs.project }}
+        BASTION_FILE: ${{ inputs.file }}
+        BASTION_PROFILE: ${{ inputs.profile }}
+        BASTION_OUTPUT: ${{ inputs.output }}
+        BASTION_OUT: ${{ inputs.out }}
+        BASTION_FAIL_ON_SCORE: ${{ inputs.fail-on-score }}
+      run: |
+        args=(protect "$BASTION_FILE" --output "$BASTION_OUTPUT" --wait --out "$BASTION_OUT")
+        if [[ -n "$BASTION_PROJECT" ]]; then args+=(--project "$BASTION_PROJECT"); fi
+        if [[ -n "$BASTION_PROFILE" ]]; then args+=(--profile "$BASTION_PROFILE"); fi
+        if [[ -n "$BASTION_FAIL_ON_SCORE" ]]; then args+=(--fail-on-score "$BASTION_FAIL_ON_SCORE"); fi
+        node "$BASTION_ACTION_ROOT/cli/dist/index.js" "${args[@]}"
+    - name: Upload protected artifact
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ inputs.out }}
+        if-no-files-found: warn

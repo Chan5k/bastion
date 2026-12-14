@@ -1,0 +1,99 @@
+name: bastion
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bastion
+      POSTGRES_PASSWORD: ${BASTION_POSTGRES_PASSWORD:?Set BASTION_POSTGRES_PASSWORD}
+      POSTGRES_DB: bastion
+    ports: ['127.0.0.1:5432:5432']
+    volumes: ['pgdata:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U bastion -d bastion']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:RELEASE.2024-11-07T00-52-20Z
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-bastion}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY}
+    ports: ['127.0.0.1:9000:9000', '127.0.0.1:9001:9001']
+    volumes: ['miniodata:/data']
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio-init:
+    image: minio/mc:RELEASE.2024-11-05T11-29-45Z
+    depends_on:
+      minio: { condition: service_healthy }
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-bastion}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        mc alias set local http://minio:9000 "$$S3_ACCESS_KEY_ID" "$$S3_SECRET_ACCESS_KEY"
+        mc mb --ignore-existing local/bastion-uploads
+        mc mb --ignore-existing local/bastion-artifacts
+        mc anonymous set none local/bastion-uploads
+        mc anonymous set none local/bastion-artifacts
+        mc ilm rule add --expire-days 7 local/bastion-uploads || true
+        echo 'storage ready'
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+    env_file: [.env]
+    environment:
+      API_HOST: 0.0.0.0
+      DATABASE_URL: ${BASTION_LOCAL_COMPOSE_DATABASE_URL:-}
+      S3_ENDPOINT: http://minio:9000
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+    ports: ['127.0.0.1:4000:4000']
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:4000/api/v1/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 8s
+      retries: 6
+
+  protection-worker:
+    build:
+      context: .
+      dockerfile: workers/protection-worker/Dockerfile
+    depends_on:
+      api: { condition: service_healthy }
+      minio: { condition: service_healthy }
+    environment:
+      INTERNAL_API_URL: http://api:4000
+      WORKER_API_TOKEN: ${WORKER_API_TOKEN}
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-bastion}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY}
+      S3_BUCKET_UPLOADS: ${S3_BUCKET_UPLOADS:-bastion-uploads}
+      S3_BUCKET_ARTIFACTS: ${S3_BUCKET_ARTIFACTS:-bastion-artifacts}
+      UPLOAD_MAX_BYTES: ${UPLOAD_MAX_BYTES:-268435456}
+    # Build workers execute untrusted customer build scripts. Keep them locked down.
+    security_opt: ['no-new-privileges:true']
+    tmpfs: ['/tmp']
+    deploy:
+      replicas: 1
+      resources:
+        limits: { cpus: '4', memory: 8g }
+
+volumes:
+  pgdata:
+  miniodata:

@@ -1,0 +1,5 @@
+{
+  "name": "@bastion/sentinel-worker", "version": "0.1.0", "private": true, "type": "module",
+  "scripts": { "dev": "tsx watch src/main.ts", "start": "node --import tsx src/main.ts", "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "dependencies": { "@bastion/aegis": "*", "@bastion/sentinel": "*", "@bastion/shared": "*", "@bastion/database": "*", "@bastion/storage": "*", "tsx": "^4.19.2" }
+}

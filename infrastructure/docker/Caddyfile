@@ -1,0 +1,43 @@
+{
+	admin off
+	default_sni {$BASTION_STORAGE_HOST}
+	skip_install_trust
+}
+
+{$BASTION_API_HOST} {
+	tls {$BASTION_TLS_MODE}
+	@customer path /api/v1/* /auth/register /auth/login /auth/logout /auth/me /public/plans /v1/license/* /v1/projects/*/jwks /webhooks/sentinel/stripe
+	handle @customer {
+		request_body {
+			max_size 256MiB
+		}
+		reverse_proxy api:4000
+	}
+	handle {
+		respond "Not found" 404
+	}
+}
+
+{$BASTION_STORAGE_HOST} {
+	tls {$BASTION_TLS_MODE}
+	@uploads {
+		method GET HEAD PUT OPTIONS
+		path /{$S3_BUCKET_UPLOADS}/*
+	}
+	@artifacts {
+		method GET HEAD OPTIONS
+		path /{$S3_BUCKET_ARTIFACTS}/*
+	}
+	handle @uploads {
+		request_body {
+			max_size 512MiB
+		}
+		reverse_proxy minio:9000
+	}
+	handle @artifacts {
+		reverse_proxy minio:9000
+	}
+	handle {
+		respond "Not found" 404
+	}
+}

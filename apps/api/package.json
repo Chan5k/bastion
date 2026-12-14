@@ -1,0 +1,37 @@
+{
+  "name": "@bastion/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node --import tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bastion/android-analyzer": "*",
+    "@bastion/database": "*",
+    "@bastion/licensing": "*",
+    "@bastion/minecraft-analyzer": "*",
+    "@bastion/security-analyzer": "*",
+    "@bastion/sentinel": "*",
+    "@bastion/shared": "*",
+    "@bastion/storage": "*",
+    "@fastify/cookie": "^11.0.1",
+    "@fastify/cors": "^10.0.1",
+    "@fastify/helmet": "^13.1.1",
+    "@fastify/rate-limit": "^10.2.1",
+    "fastify": "^5.2.0",
+    "otplib": "^13.5.0",
+    "pino": "^9.5.0",
+    "tsx": "^4.19.2",
+    "unzipper": "^0.12.3",
+    "zod": "^3.24.1",
+    "zod-to-json-schema": "3.25.1"
+  },
+  "devDependencies": {
+    "@types/unzipper": "^0.10.10",
+    "vitest": "^4.1.11"
+  }
+}

@@ -1,0 +1,83 @@
+/** Canonical audit-event action names. Append-only; never renamed. */
+export const AUDIT_ACTIONS = [
+  'sentinel.project_created',
+  'sentinel.scan_created',
+  'sentinel.scan_completed',
+  'sentinel.scan_cancelled',
+  'sentinel.scan_deleted',
+  'sentinel.finding_updated',
+  'sentinel.report_exported',
+  'sentinel.ai_consent_changed',
+  'sentinel.entitlement_changed',
+  'auth.login',
+  'auth.login_failed',
+  'auth.mfa_enabled',
+  'auth.mfa_disabled',
+  'org.created',
+  'org.member_invited',
+  'org.member_joined',
+  'org.invitation_revoked',
+  'org.member_role_changed',
+  'org.member_removed',
+  'project.created',
+  'project.updated',
+  'project.archived',
+  'project.restored',
+  'project.deleted',
+  'project.purged',
+  'build.deleted',
+  'upload.created',
+  'upload.completed',
+  'build.started',
+  'build.succeeded',
+  'build.failed',
+  'build.cancelled',
+  'artifact.downloaded',
+  'profile.created',
+  'profile.updated',
+  'license.created',
+  'license.updated',
+  'license.deleted',
+  'license.revoked',
+  'license.suspended',
+  'license.reactivated',
+  'license.activated',
+  'license.deactivated',
+  'apikey.created',
+  'apikey.rotated',
+  'apikey.revoked',
+  'billing.plan_changed',
+  // Platform-owner (super-admin) actions.
+  'admin.platform_admin_granted',
+  'admin.platform_admin_revoked',
+  'admin.user_deleted',
+  'admin.organization_deleted',
+  // Platform administration (extended).
+  'admin.user_suspended',
+  'admin.user_restored',
+  'admin.user_role_changed',
+  'admin.user_access_changed',
+  'admin.user_sessions_revoked',
+  'admin.user_note_added',
+  'admin.project_transferred',
+  'admin.project_archived',
+  'admin.project_restored',
+  'admin.project_updated',
+  'admin.license_action',
+  'admin.build_action',
+  'admin.credits_adjusted',
+  'admin.setting_changed',
+  'admin.support_access_started',
+  'admin.support_access_ended',
+  'admin.bulk_action',
+] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
+export interface AuditEntry {
+  action: AuditAction;
+  /** Human sentence rendered in the security log, e.g. "revoked license #9281". */
+  summary: string;
+  targetType?: string;
+  targetId?: string;
+  metadata?: Record<string, unknown>;
+}

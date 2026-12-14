@@ -1,0 +1,26 @@
+{
+  "name": "@bastion/cli",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "bin": {
+    "bastion": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run src",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bastion/minecraft-analyzer": "*",
+    "@bastion/shared": "*",
+    "unzipper": "^0.12.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  }
+}

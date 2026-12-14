@@ -1,0 +1,60 @@
+{
+	admin off
+}
+
+http://{$BASTION_PREVIEW_HOST}:8080 {
+	route {
+		@cleartext header X-Forwarded-Proto http
+		redir @cleartext https://{$BASTION_PREVIEW_HOST}{uri} 308
+
+		@blocked path /internal /internal/* /admin /admin/* /api/internal /api/internal/* /api/admin /api/admin/* /api/auth/register /auth/register /register
+		handle @blocked {
+			respond "Not found" 404
+		}
+
+		@publicApi path /api/v1/* /auth/login /auth/logout /auth/me /v1/license/* /v1/projects/*/jwks /public/plans
+		handle @publicApi {
+			request_body {
+				max_size 64MiB
+			}
+			reverse_proxy api:4000
+		}
+
+		@dashboardApi path /api/auth/login /api/auth/logout /api/auth/me /api/auth/mfa/* /api/api/v1/api-keys /api/api/v1/api-keys/* /api/api/v1/openapi.json /api/public/plans /api/projects /api/projects/* /api/overview /api/uploads /api/uploads/* /api/builds /api/builds/* /api/profiles/* /api/licenses /api/licenses/* /api/billing /api/audit /api/me/plan-capabilities /api/team /api/team/* /api/invitations /api/invitations/* /api/sentinel/*
+		handle @dashboardApi {
+			uri strip_prefix /api
+			request_body {
+				max_size 64MiB
+			}
+			reverse_proxy api:4000
+		}
+
+		@uploads {
+			method GET HEAD PUT OPTIONS
+			path /{$S3_BUCKET_UPLOADS}/*
+		}
+		handle @uploads {
+			request_body {
+				max_size 64MiB
+			}
+			reverse_proxy minio:9000
+		}
+		@artifacts {
+			method GET HEAD OPTIONS
+			path /{$S3_BUCKET_ARTIFACTS}/*
+		}
+		handle @artifacts {
+			reverse_proxy minio:9000
+		}
+
+		@otherApi path /api /api/* /auth/* /v1/* /webhooks/*
+		handle @otherApi {
+			respond "Not found" 404
+		}
+
+		handle {
+			encode zstd gzip
+			reverse_proxy dashboard:3000
+		}
+	}
+}

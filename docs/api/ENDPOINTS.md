@@ -1,0 +1,78 @@
+# Customer API endpoints
+
+Every route below uses the `/api/v1` prefix. The last field is the required scope or authentication mode.
+Credential management and checkout use a dashboard session. Customer resources use bearer keys.
+Artifact and job routes use the existing Protect upload and build resource names.
+See [OpenAPI](OPENAPI.json) for parameters, schemas, and response codes.
+
+- `GET /api/v1/health` — Check API liveness (public).
+- `GET /api/v1/ready` — Check API database and object storage readiness (public).
+- `GET /api/v1/openapi.json` — Get the OpenAPI specification (public).
+- `GET /api/v1/capabilities` — Discover API settings and input limits (bearer).
+- `GET /api/v1/api-keys` — List redacted organization credentials (session).
+- `POST /api/v1/api-keys` — Issue a scoped customer credential (session).
+- `POST /api/v1/api-keys/{id}/rotate` — Replace and revoke an existing credential (session).
+- `POST /api/v1/api-keys/{id}/revoke` — Revoke a credential (session).
+- `GET /api/v1/projects` — List Protect projects (project:read).
+- `POST /api/v1/projects` — Create a Protect project and default profile (project:write).
+- `GET /api/v1/projects/{id}` — Get a Protect project and resource counts (project:read).
+- `PATCH /api/v1/projects/{id}` — Update a Protect project (project:write).
+- `DELETE /api/v1/projects/{id}` — Move a Protect project to the trash (project:delete).
+- `POST /api/v1/projects/{id}/archive` — Archive a Protect project (project:write).
+- `POST /api/v1/projects/{id}/restore` — Restore an archived or trashed Protect project (project:write).
+- `GET /api/v1/overview` — Get Protect workspace activity (project:read).
+- `GET /api/v1/protect/capabilities` — Get effective Protect plan entitlements (project:read).
+- `GET /api/v1/protect/presets` — List built-in protection profiles (project:read).
+- `GET /api/v1/projects/{id}/profiles` — List saved protection profiles (project:read).
+- `POST /api/v1/projects/{id}/profiles` — Create a protection profile within plan entitlements (project:write).
+- `PUT /api/v1/profiles/{profileId}` — Replace a saved protection configuration (project:write).
+- `POST /api/v1/uploads` — Allocate an original artifact and sign a storage PUT (project:write).
+- `GET /api/v1/uploads` — List original artifacts (project:read).
+- `GET /api/v1/uploads/{id}` — Get original artifact metadata and static analysis (project:read).
+- `POST /api/v1/uploads/{id}/complete` — Validate and commit uploaded bytes (project:write).
+- `GET /api/v1/uploads/{id}/download` — Sign a download for an original artifact (project:read).
+- `POST /api/v1/projects/{id}/builds` — Queue a Protect build (build:start).
+- `GET /api/v1/builds` — List Protect builds (build:read).
+- `GET /api/v1/builds/{id}` — Get Protect build status, reports and artifact references (build:read).
+- `GET /api/v1/builds/{id}/artifacts` — List generated build artifacts (build:read).
+- `GET /api/v1/builds/{id}/artifacts/{artifactId}/download` — Sign a download for a generated artifact (build:read).
+- `GET /api/v1/builds/{id}/recovery` — Get recorded recovery events for a build (build:read).
+- `GET /api/v1/builds/{id}/logs` — Read redacted build log lines after a cursor (build:read).
+- `POST /api/v1/builds/{id}/cancel` — Cancel a queued or running Protect build (build:start).
+- `DELETE /api/v1/builds/{id}` — Delete a terminal Protect build and its artifacts (build:start).
+- `GET /api/v1/builds/{id}/report` — Get actual transformation metrics and compatibility warnings (build:read).
+- `GET /api/v1/builds/{id}/report/html` — Render the recorded protection report as HTML (build:read).
+- `GET /api/v1/builds/{id}/security-report` — Get the measured security score and analysis (build:read).
+- `GET /api/v1/builds/{id}/security-report/json` — Export the measured security report (build:read).
+- `GET /api/v1/builds/{id}/security-report/compare` — Compare two accessible builds with measured reports (build:read).
+- `GET /api/v1/sentinel/status` — Check Sentinel deployment availability (bearer).
+- `GET /api/v1/sentinel/projects` — List Sentinel projects (sentinel:read).
+- `POST /api/v1/sentinel/projects` — Create a Sentinel project (sentinel:write).
+- `POST /api/v1/sentinel/projects/{id}/scans` — Queue a Sentinel scan of uploaded bytes or an accessible Protect JAR (sentinel:scan).
+- `GET /api/v1/sentinel/scans` — List Sentinel scans (sentinel:read).
+- `GET /api/v1/sentinel/scans/{id}` — Get scan status, coverage, severity counts and AI status (sentinel:read).
+- `GET /api/v1/sentinel/scans/{id}/findings` — Page recorded findings and evidence (sentinel:read).
+- `GET /api/v1/sentinel/scans/{id}/report` — Export a persisted Sentinel JSON or SARIF report (sentinel:read).
+- `PATCH /api/v1/sentinel/findings/{id}` — Update the triage status of a Sentinel finding (sentinel:write).
+- `POST /api/v1/sentinel/scans/{id}/cancel` — Cancel an active Sentinel scan (sentinel:scan).
+- `DELETE /api/v1/sentinel/scans/{id}` — Schedule Sentinel scan and artifact deletion (sentinel:delete).
+- `GET /api/v1/sentinel/overview` — Get Sentinel workspace counters and trends (sentinel:read).
+- `GET /api/v1/sentinel/billing` — Read Sentinel usage, plan limits and external processing policy (sentinel:read).
+- `GET /api/v1/licenses` — List assigned licenses (license:read).
+- `GET /api/v1/licenses/summary` — Get license and activation counts (license:read).
+- `GET /api/v1/licenses/{id}` — Get an assigned license and associated builds (license:read).
+- `GET /api/v1/licenses/{id}/workspace` — Get license and runtime history (license:read).
+- `GET /api/v1/licenses/{id}/activations` — List recorded activations (license:read).
+- `GET /api/v1/licenses/{id}/validations` — List recent validation events (license:read).
+- `GET /api/v1/licenses/{id}/security-events` — List runtime security events (license:read).
+- `GET /api/v1/licenses/{id}/recovery-installations` — List recorded recovery installations (license:read).
+- `GET /api/v1/projects/{id}/licensing-settings` — Get project licensing settings (project:read).
+- `GET /api/v1/usage` — Read Protect subscription and monthly usage (billing:read).
+- `GET /api/v1/credits/balance` — Get recorded Protect credit balance (billing:read).
+- `GET /api/v1/credits/transactions` — Page staff credit adjustments for this organization (billing:read).
+- `GET /api/v1/audit` — List recent organization audit events (security:read).
+- `POST /api/v1/sentinel/billing/checkout` — Start configured Stripe Checkout for Sentinel (session).
+- `GET /api/v1/usage/history` — Page recorded Protect usage (billing:read).
+- `POST /api/v1/builds/{id}/retry` — Queue one retry of a supported failed build (build:start).
+- `GET /api/v1/builds/{id}/events` — Stream Protect build status changes (build:read).
+- `GET /api/v1/sentinel/scans/{id}/events` — Stream Sentinel scan status changes (sentinel:read).

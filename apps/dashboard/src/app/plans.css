@@ -1,0 +1,215 @@
+.plans-baseline {
+  display: flex;
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.plans-baseline > svg {
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.plans-baseline h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.plans-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 24px 0;
+}
+.plans-controls p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.plans-controls .btn {
+  font-size: 12px;
+  min-height: 40px;
+  white-space: nowrap;
+}
+.plans-baseline p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 6px;
+  max-width: 980px;
+}
+.plan-card-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: space-between;
+}
+.plan-card-heading h3 {
+  font-size: 22px;
+  font-weight: 600;
+}
+.plan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 4px 7px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.plan-card-max {
+  border-color: var(--accent);
+}
+.plan-card-max .plan-badge {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.plan-card > .plan-audience {
+  min-height: 21px;
+}
+.plan-card > .plan-tagline {
+  color: var(--fg);
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.plan-quotas {
+  display: grid;
+  gap: 10px;
+  padding: 20px 0;
+  margin-top: 16px;
+  border-block: 1px solid var(--border);
+}
+.plan-quotas > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 12px;
+}
+.plan-quotas dt {
+  color: var(--muted);
+}
+.plan-quotas dd {
+  font-family: var(--font-mono);
+  color: var(--fg);
+  font-size: 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+.plan-highlights {
+  padding-top: 20px;
+  flex: 1;
+}
+.plan-highlights h4 {
+  font-size: 12px;
+  font-weight: 600;
+}
+.plan-highlights > p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 12px;
+}
+.plan-card .plan-highlights ul {
+  margin: 16px 0 20px;
+  padding: 0;
+  border: 0;
+  gap: 10px;
+}
+.plan-card li {
+  align-items: flex-start;
+  line-height: 1.6;
+}
+.plan-card li svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.plan-all-benefits {
+  border-top: 1px solid var(--border);
+  margin: 0 0 20px;
+}
+.plan-all-benefits summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  font-size: 12px;
+  color: var(--brand-hover);
+  list-style: none;
+}
+.plan-all-benefits summary::-webkit-details-marker {
+  display: none;
+}
+.plan-all-benefits[open] summary > svg {
+  transform: rotate(180deg);
+}
+.plan-card .plan-all-benefits ul {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  gap: 16px;
+}
+.plan-all-benefits li strong {
+  display: block;
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 500;
+}
+.plan-all-benefits li p,
+.plan-all-benefits > p {
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.plan-card > .btn {
+  min-height: 40px;
+  white-space: nowrap;
+  gap: 10px;
+}
+.plans-footnote {
+  max-width: 1050px;
+  line-height: 1.8;
+}
+.plans-catalog-notice {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.plans-catalog-notice button {
+  color: var(--brand-hover);
+  text-decoration: underline;
+  margin-left: 6px;
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  .plans-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
+  .plans-grid {
+    grid-template-columns: 1fr;
+  }
+  .plans-baseline {
+    padding: 16px;
+    gap: 12px;
+  }
+  .plan-card {
+    padding: 20px;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@bastion/docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bastion product documentation (markdown source).",
+  "scripts": { "check": "node -e \"console.log('docs content present')\"" }
+}

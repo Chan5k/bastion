@@ -1,0 +1,516 @@
+.project-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 40px;
+  min-height: 40px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.license-manager {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.license-manager .btn,
+.license-list-card .btn,
+.license-workspace-dialog .btn,
+.license-form-dialog .btn,
+.license-project-picker .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.license-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.license-enforcement,
+.license-enforcement-copy,
+.license-list-heading,
+.license-section-title,
+.license-workspace-identity,
+.license-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.license-enforcement {
+  padding: 20px;
+  flex-wrap: wrap;
+}
+.license-enforcement-copy {
+  justify-content: flex-start;
+  min-width: 0;
+}
+.license-enforcement-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  flex-shrink: 0;
+}
+.license-enforcement h2 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 15px;
+  font-weight: 600;
+}
+.license-enforcement p,
+.license-list-heading p,
+.license-workspace-identity p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+  line-height: 1.6;
+}
+.license-signing-key {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+.license-signing-key summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.license-signing-key .license-key {
+  margin-top: 12px;
+}
+.license-list-card {
+  min-width: 0;
+  overflow: hidden;
+}
+.license-list-heading {
+  padding: 20px;
+  flex-wrap: wrap;
+}
+.license-list-heading h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.license-list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.license-list-toolbar > input {
+  flex: 1 1 240px;
+  width: auto;
+  min-width: 0;
+}
+.license-status-select {
+  width: 180px;
+}
+.license-status-filters {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.license-status-filters button {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 7px;
+  text-transform: capitalize;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.license-status-filters button:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.license-status-filters button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.license-bulk-bar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.license-bulk-bar > div,
+.license-pagination > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.license-table-scroll,
+.license-detail-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.license-table {
+  width: 100%;
+  min-width: 900px;
+  table-layout: auto;
+}
+.license-table-platform {
+  min-width: 1100px;
+}
+.license-table th,
+.license-table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+}
+.license-table th {
+  white-space: nowrap;
+}
+.license-table td {
+  font-size: 12px;
+}
+.license-table .license-select {
+  width: 44px;
+  padding-right: 0;
+}
+.license-select input,
+.license-checkbox input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.license-key {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.license-key code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+  user-select: text;
+}
+.license-key .license-copy {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-color: transparent;
+  color: var(--muted);
+  background: transparent;
+}
+.license-key .license-copy:hover {
+  color: var(--accent);
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+.license-key-full {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 10px 12px;
+  justify-content: space-between;
+}
+.license-key-full code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.license-cell-title {
+  font-weight: 600;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.license-row-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 3px;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.license-action-column {
+  text-align: right;
+  width: 130px;
+}
+.license-open {
+  min-width: 108px;
+  justify-content: space-between;
+}
+.license-list-footer,
+.license-pagination {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+.license-pagination {
+  flex-wrap: wrap;
+}
+.license-notice {
+  border: 1px solid color-mix(in srgb, var(--success) 35%, var(--border));
+  background: color-mix(in srgb, var(--success) 8%, var(--surface));
+  color: var(--success);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.license-list-card > .license-notice {
+  margin: 12px 20px;
+}
+.native-dialog.license-workspace-dialog {
+  width: min(980px, calc(100% - 32px));
+}
+.native-dialog.license-form-dialog {
+  width: min(760px, calc(100% - 32px));
+}
+.license-workspace-identity {
+  margin: 16px 0;
+  align-items: flex-start;
+}
+.license-workspace-identity h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.license-workspace-tabs {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+.license-workspace-tabs .tabs {
+  width: max-content;
+  min-width: 100%;
+}
+.license-workspace-tabs .tabs button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.license-tab-content {
+  min-height: 260px;
+  padding-top: 20px;
+}
+.license-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 20px;
+}
+.license-detail-grid dt {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.license-detail-grid dd {
+  font-size: 13px;
+  line-height: 1.6;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.license-detail-section {
+  margin: 24px 0 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.license-detail-section h3,
+.license-section-title h3,
+.license-panel-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.license-section-title {
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.license-section-title h3 {
+  margin-bottom: 0;
+}
+.license-detail-table-scroll table {
+  min-width: 660px;
+}
+.license-detail-table-scroll td,
+.license-detail-table-scroll th {
+  padding: 12px;
+  font-size: 12px;
+}
+.license-detail-table-scroll td:first-child,
+.license-detail-table-scroll th {
+  white-space: nowrap;
+}
+.license-detail-table-scroll td strong,
+.license-detail-table-scroll td code {
+  display: block;
+}
+.license-detail-table-scroll td code {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.license-panel-note {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+.license-installations {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.license-installations > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.license-installations > div > div {
+  flex: 1;
+}
+.license-installations code {
+  font-size: 11px;
+}
+.license-management-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.license-form-intro {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 12px 0 20px;
+}
+.license-form fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.license-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.license-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 7px;
+}
+.license-field label {
+  font-size: 12px;
+  font-weight: 500;
+}
+.license-field p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.license-field .input {
+  width: 100%;
+  min-width: 0;
+}
+.license-form-section {
+  padding-top: 20px;
+  margin: 24px 0;
+  border-top: 1px solid var(--border);
+}
+.license-form-section > h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.license-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.license-binding {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 40px;
+  align-items: end;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.license-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 1100px) {
+  .license-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .license-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .license-enforcement,
+  .license-list-heading,
+  .license-list-toolbar {
+    padding: 16px;
+  }
+  .license-enforcement-copy {
+    align-items: flex-start;
+  }
+  .license-enforcement h2 {
+    gap: 8px;
+  }
+  .license-status-filters {
+    gap: 2px;
+  }
+  .license-status-filters button {
+    padding-inline: 9px;
+  }
+  .license-bulk-bar {
+    padding: 12px 16px;
+  }
+  .license-detail-grid,
+  .license-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+  .license-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .license-binding {
+    grid-template-columns: 1fr;
+  }
+  .license-binding > button {
+    justify-self: end;
+  }
+  .license-management-actions .btn {
+    flex: 1 1 120px;
+  }
+}

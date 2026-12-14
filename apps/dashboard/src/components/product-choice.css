@@ -1,0 +1,38 @@
+.product-choice {
+  margin-block: 20px;
+}
+.product-choice legend {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.product-choice label {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  margin-top: 8px;
+  cursor: pointer;
+  align-items: flex-start;
+}
+.product-choice label.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.product-choice input {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+.product-choice strong {
+  font-size: 12px;
+  display: block;
+  font-weight: 500;
+}
+.product-choice small {
+  color: var(--muted);
+  font-size: 11px;
+  display: block;
+  line-height: 1.6;
+  margin-top: 4px;
+}

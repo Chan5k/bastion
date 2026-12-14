@@ -1,0 +1,20 @@
+# Research batch worker. Supply absolute AEGIS_INPUT_DIR and AEGIS_RESULTS_DIR; results must be writable by UID 1000.
+services:
+  aegis:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/aegis.Dockerfile
+    command: ['jar', '/input/artifact.jar', '/results/report.json']
+    network_mode: none
+    read_only: true
+    user: '1000:1000'
+    cap_drop: ['ALL']
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 96
+    cpus: 2
+    mem_limit: 1536m
+    tmpfs: ['/tmp:size=512m,mode=1777']
+    volumes:
+      - '${AEGIS_INPUT_DIR:?Set AEGIS_INPUT_DIR}:/input:ro'
+      - '${AEGIS_RESULTS_DIR:?Set AEGIS_RESULTS_DIR}:/results:rw'
+    stop_grace_period: 10s

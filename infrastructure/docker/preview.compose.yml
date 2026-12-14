@@ -1,0 +1,32 @@
+# Layer after production.compose.yml for an isolated single-origin HTTPS preview.
+services:
+  ingress:
+    profiles: ['standalone-edge']
+
+  dashboard:
+    image: bastion-dashboard:public-preview
+    build:
+      context: .
+      dockerfile: apps/dashboard/Dockerfile
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [customer-edge]
+
+  preview-gateway:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+      dashboard: { condition: service_started }
+    environment:
+      BASTION_PREVIEW_HOST: ${BASTION_PREVIEW_HOST:?Set the exact HTTPS preview hostname}
+      S3_BUCKET_UPLOADS: ${S3_BUCKET_UPLOADS:-bastion-uploads}
+      S3_BUCKET_ARTIFACTS: ${S3_BUCKET_ARTIFACTS:-bastion-artifacts}
+    ports:
+      - '127.0.0.1:${BASTION_PREVIEW_PORT:-8688}:8080'
+    volumes:
+      - ./infrastructure/docker/Caddyfile.preview:/etc/caddy/Caddyfile:ro
+    networks:
+      customer-edge:
+        ipv4_address: ${BASTION_EDGE_PROXY_IP:-172.31.79.2}
+    security_opt: ['no-new-privileges:true']

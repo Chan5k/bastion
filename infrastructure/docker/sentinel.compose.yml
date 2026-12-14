@@ -1,0 +1,114 @@
+# Merge with the existing Compose file: docker compose -f docker-compose.yml -f infrastructure/docker/sentinel.compose.yml --profile sentinel up -d --build
+services:
+  sentinel-storage-init:
+    profiles: ['sentinel']
+    image: minio/mc:RELEASE.2024-11-05T11-29-45Z
+    depends_on:
+      minio: { condition: service_healthy }
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-bastion}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY}
+      SENTINEL_BUCKET_INPUTS: ${SENTINEL_BUCKET_INPUTS:-bastion-sentinel-inputs}
+      SENTINEL_BUCKET_REPORTS: ${SENTINEL_BUCKET_REPORTS:-bastion-sentinel-reports}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - 'mc alias set local http://minio:9000 "$$S3_ACCESS_KEY_ID" "$$S3_SECRET_ACCESS_KEY" >/dev/null && mc mb --ignore-existing "local/$$SENTINEL_BUCKET_INPUTS" && mc mb --ignore-existing "local/$$SENTINEL_BUCKET_REPORTS" && mc anonymous set none "local/$$SENTINEL_BUCKET_INPUTS" && mc anonymous set none "local/$$SENTINEL_BUCKET_REPORTS"'
+  api:
+    depends_on:
+      sentinel-storage-init: { condition: service_completed_successfully }
+    environment:
+      SENTINEL_ENABLED: 'true'
+      SENTINEL_WORKER_API_TOKEN: ${SENTINEL_WORKER_API_TOKEN}
+      SENTINEL_ARTIFACT_ENCRYPTION_KEY: ${SENTINEL_ARTIFACT_ENCRYPTION_KEY}
+      SENTINEL_BUCKET_INPUTS: ${SENTINEL_BUCKET_INPUTS:-bastion-sentinel-inputs}
+      SENTINEL_BUCKET_REPORTS: ${SENTINEL_BUCKET_REPORTS:-bastion-sentinel-reports}
+  sentinel-worker:
+    profiles: ['sentinel']
+    build:
+      context: .
+      dockerfile: workers/sentinel-worker/Dockerfile
+      target: worker
+    depends_on:
+      api: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      minio: { condition: service_healthy }
+      sentinel-storage-init: { condition: service_completed_successfully }
+      sentinel-parser: { condition: service_healthy }
+    environment:
+      NODE_ENV: production
+      INTERNAL_API_URL: http://api:4000
+      DATABASE_URL: ${SENTINEL_DATABASE_URL:-${BASTION_LOCAL_COMPOSE_DATABASE_URL:-}}
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-bastion}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_FORCE_PATH_STYLE: 'true'
+      SENTINEL_BUCKET_INPUTS: ${SENTINEL_BUCKET_INPUTS:-bastion-sentinel-inputs}
+      SENTINEL_BUCKET_REPORTS: ${SENTINEL_BUCKET_REPORTS:-bastion-sentinel-reports}
+      SENTINEL_ENABLED: 'true'
+      SENTINEL_SANDBOX_CONFIRMED: 'true'
+      SENTINEL_ARTIFACT_ENCRYPTION_KEY: ${SENTINEL_ARTIFACT_ENCRYPTION_KEY}
+      SENTINEL_WORKER_API_TOKEN: ${SENTINEL_WORKER_API_TOKEN}
+      SENTINEL_PARSER_URL: http://sentinel-parser:4200
+      SENTINEL_PARSER_TOKEN: ${SENTINEL_PARSER_TOKEN}
+      SENTINEL_RETENTION_DAYS: ${SENTINEL_RETENTION_DAYS:-30}
+      SENTINEL_MAX_INPUT_BYTES: ${SENTINEL_MAX_INPUT_BYTES:-33554432}
+      SENTINEL_MAX_ENTRIES: ${SENTINEL_MAX_ENTRIES:-20000}
+      SENTINEL_MAX_ENTRY_BYTES: ${SENTINEL_MAX_ENTRY_BYTES:-16777216}
+      SENTINEL_MAX_EXPANDED_BYTES: ${SENTINEL_MAX_EXPANDED_BYTES:-268435456}
+      SENTINEL_MAX_COMPRESSION_RATIO: ${SENTINEL_MAX_COMPRESSION_RATIO:-200}
+      SENTINEL_MAX_NESTED_DEPTH: ${SENTINEL_MAX_NESTED_DEPTH:-3}
+      SENTINEL_TIMEOUT_MS: ${SENTINEL_TIMEOUT_MS:-120000}
+      SENTINEL_DEVELOPER_AI_PER_MONTH: ${SENTINEL_DEVELOPER_AI_PER_MONTH:-0}
+      SENTINEL_PROFESSIONAL_AI_PER_MONTH: ${SENTINEL_PROFESSIONAL_AI_PER_MONTH:-50}
+      SENTINEL_ENTERPRISE_AI_PER_MONTH: ${SENTINEL_ENTERPRISE_AI_PER_MONTH:-500}
+      SENTINEL_AI_ENABLED: ${SENTINEL_AI_ENABLED:-false}
+      SENTINEL_AI_PROVIDER: ${SENTINEL_AI_PROVIDER:-gemini}
+      SENTINEL_AI_MODEL: ${SENTINEL_AI_MODEL:-gemini-3.8-flash}
+      SENTINEL_AI_ACCOUNT_ID: ${SENTINEL_AI_ACCOUNT_ID:-gemini-default}
+      SENTINEL_AI_PAID_PROCESSING_APPROVED: ${SENTINEL_AI_PAID_PROCESSING_APPROVED:-false}
+      SENTINEL_AI_PUBLIC_TEST_ONLY: ${SENTINEL_AI_PUBLIC_TEST_ONLY:-false}
+      SENTINEL_AI_MAX_CONCURRENT_REQUESTS: ${SENTINEL_AI_MAX_CONCURRENT_REQUESTS:-1}
+      SENTINEL_AI_REQUESTS_PER_MINUTE: ${SENTINEL_AI_REQUESTS_PER_MINUTE:-5}
+      SENTINEL_AI_REQUESTS_PER_DAY: ${SENTINEL_AI_REQUESTS_PER_DAY:-20}
+      SENTINEL_AI_TOKENS_PER_MINUTE: ${SENTINEL_AI_TOKENS_PER_MINUTE:-16000}
+      SENTINEL_AI_MAX_CONTEXT_CHARS: ${SENTINEL_AI_MAX_CONTEXT_CHARS:-24000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    networks: [default, sentinel-analysis]
+    read_only: true
+    tmpfs: ['/tmp:size=384m,mode=1777']
+    security_opt: ['no-new-privileges:true']
+    cap_drop: ['ALL']
+    pids_limit: 128
+    deploy:
+      resources:
+        limits: { cpus: '2', memory: 1g, pids: 128 }
+  sentinel-parser:
+    profiles: ['sentinel']
+    build:
+      context: .
+      dockerfile: workers/sentinel-worker/Dockerfile
+      target: parser
+    environment:
+      NODE_ENV: production
+      SENTINEL_PARSER_TOKEN: ${SENTINEL_PARSER_TOKEN}
+      SENTINEL_MAX_INPUT_BYTES: ${SENTINEL_MAX_INPUT_BYTES:-33554432}
+      SENTINEL_MAX_ENTRIES: ${SENTINEL_MAX_ENTRIES:-20000}
+      SENTINEL_MAX_ENTRY_BYTES: ${SENTINEL_MAX_ENTRY_BYTES:-16777216}
+      SENTINEL_MAX_EXPANDED_BYTES: ${SENTINEL_MAX_EXPANDED_BYTES:-268435456}
+      SENTINEL_MAX_COMPRESSION_RATIO: ${SENTINEL_MAX_COMPRESSION_RATIO:-200}
+      SENTINEL_MAX_NESTED_DEPTH: ${SENTINEL_MAX_NESTED_DEPTH:-3}
+      SENTINEL_TIMEOUT_MS: ${SENTINEL_TIMEOUT_MS:-120000}
+    networks: [sentinel-analysis]
+    read_only: true
+    tmpfs: ['/tmp:size=384m,mode=1777']
+    security_opt: ['no-new-privileges:true']
+    cap_drop: ['ALL']
+    pids_limit: 128
+    deploy:
+      resources:
+        limits: { cpus: '2', memory: 1g, pids: 128 }
+networks:
+  sentinel-analysis:
+    internal: true
