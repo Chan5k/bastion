@@ -1,6 +1,34 @@
+<img src="docs/media/bastion-hero.svg" alt="Bastion — application security, Java and Android protection, and vulnerability intelligence." width="1200">
+
 # Bastion
 
 **Secure the Code. Protect the Application.**
+
+Bastion is an application security platform for developers who build and distribute Java and Android software. It brings artifact protection, commercial licensing, build automation and vulnerability intelligence into one product family.
+
+[Products](#products) · [How it works](#how-it-works) · [Architecture](#architecture) · [Quick start](#quick-start-local) · [CLI](#cli) · [Security posture](#security-posture) · [API documentation](docs/api/README.md)
+
+## Products
+
+<img src="docs/media/bastion-products.svg" alt="Bastion Protect covers application protection and licensing; Bastion Sentinel is an independent Java vulnerability intelligence beta." width="1200">
+
+| Bastion Protect | Bastion Sentinel |
+| --- | --- |
+| Java/JVM artifact protection and Android source-build workflows. | Independent Java vulnerability intelligence beta. |
+| Commercial licensing, build validation and controlled distribution. | Source and JAR analysis, evidence reports and configurable hosted AI. |
+| [Customer API](docs/api/README.md) · [Deployment](docs/api/DEPLOYMENT.md) | [Operations and release gates](docs/SENTINEL_OPERATIONS.md) |
+
+Sentinel is disabled by default until its migrations, credentials and isolated worker configuration are ready. Hosted AI and paid checkout require additional provider setup and processing authorization.
+
+## How it works
+
+<img src="docs/media/bastion-workflow.svg" alt="Five-stage conceptual build workflow: upload, configure, protect, validate and download." width="1200">
+
+Bastion is positioned around raising the cost of reverse engineering and tampering, IP protection, commercial licensing, controlled distribution, build automation, compatibility validation and developer experience. **No client-side protection is absolute, and Bastion never claims otherwise.**
+
+See [API documentation](docs/api/README.md) for the public interface and [deployment instructions](docs/api/DEPLOYMENT.md) for development and production setup.
+
+## Product and deployment notes
 
 Bastion is the parent application security company. **Bastion Protect** is the
 existing Java/Android protection and licensing product. **Bastion Sentinel** is
@@ -29,23 +57,7 @@ set `BASTION_NEXT_DIST_DIR=.next-release-check` for both `npm run build -w
 @bastion/dashboard` and the preview `next start` command. Set the public app URL
 to your real deployment origin before building so canonical URLs are correct.
 
-Production-oriented **Android source-build and JVM artifact protection, licensing, and build security**
-— without complicated configuration files.
-
-Bastion is positioned around raising the cost of reverse engineering and
-tampering, IP protection, commercial licensing, controlled distribution, build
-automation, compatibility validation, and developer experience. **No client-side
-protection is absolute, and Bastion never claims otherwise.**
-
-The core workflow the product optimizes for:
-
-```
-UPLOAD → CONFIGURE → PROTECT → VALIDATE → DOWNLOAD
-```
-
 ---
-
-See [API documentation](docs/api/README.md) for the public interface and [deployment instructions](docs/api/DEPLOYMENT.md) for development and production setup.
 
 ## Architecture
 
