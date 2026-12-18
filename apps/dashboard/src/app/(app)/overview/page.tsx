@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { Plus, CalendarDays } from 'lucide-react';
+import { NewProjectButton } from '@/components/new-project-button';
 import { useApi } from '@/lib/use-api';
 import { PageHeader } from '@/components/ui';
 import {
@@ -28,19 +27,8 @@ export default function OverviewPage() {
     <div>
       <PageHeader
         title="Dashboard"
-        description="An overview of your projects, builds, and security activity."
-        actions={
-          <>
-            <span className="period-label">
-              <CalendarDays size={15} aria-hidden="true" />
-              Last 30 days
-            </span>
-            <Link href="/projects" className="btn btn-primary">
-              <Plus size={16} aria-hidden="true" />
-              New project
-            </Link>
-          </>
-        }
+        description="Track protection builds, licenses, and recent activity."
+        actions={<NewProjectButton />}
       />
       {error && (
         <div className="error-state mb-4" role="alert">
@@ -50,7 +38,7 @@ export default function OverviewPage() {
           </button>
         </div>
       )}
-      <DashboardMetrics stats={data?.stats} loading={loading || !!error} />
+      <DashboardMetrics stats={data?.stats} loading={loading} unavailable={!!error} />
       <DashboardPanels
         builds={data?.recentBuilds ?? []}
         activities={activity.data?.entries ?? []}

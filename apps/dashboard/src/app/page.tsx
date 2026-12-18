@@ -30,17 +30,11 @@ export default function Landing() {
     <CorporateShell>
       <section className={`${styles.container} ${styles.hero}`}>
         <div className={styles.heroCopy}>
-          <span className={styles.eyebrow}>Bastion / Application security</span>
-          <h1>
-            Security Intelligence
-            <br />
-            for Modern
-            <br />
-            <span>Software.</span>
-          </h1>
+          <span className={styles.eyebrow}>Application security for Java</span>
+          <h1>Understand your code. <span>Protect your releases.</span></h1>
           <p>
-            Discover vulnerabilities, protect proprietary code, and secure the applications your
-            business depends on.
+            Inspect Java source and JARs with Sentinel. Harden and license the applications you ship
+            with Protect.
           </p>
           <div className={styles.actions}>
             <MarketingLink href="#products" primary>
@@ -48,52 +42,45 @@ export default function Landing() {
             </MarketingLink>
             <MarketingLink href="#contact">Contact sales</MarketingLink>
           </div>
-          <p className={styles.heroNote}>Secure the Code. Protect the Application.</p>
         </div>
         <div
           className={styles.blueprint}
-          aria-label="Product architecture: Java source and compiled artifacts, with Sentinel analysis in beta and Protect hardening available"
+          role="group"
+          aria-label="Artifact pathways"
         >
           <div className={styles.blueprintHeader}>
             <GitBranch size={15} aria-hidden="true" />
-            <span>Two products. One security lifecycle.</span>
+            <span>Artifact pathways</span>
           </div>
-          <div className={styles.artifactRow}>
-            <div>
-              <FileCode2 size={24} aria-hidden="true" />
-              <strong>Java source</strong>
-              <span>Project archives</span>
+          <div className={styles.pathways}>
+            <div className={styles.pathway}>
+              <div className={styles.pathwayInput}>
+                <FileCode2 size={18} aria-hidden="true" />
+                <span>Java source or JAR</span>
+              </div>
+              <ArrowRight className={styles.pathwayArrow} size={16} aria-hidden="true" />
+              <Link className={styles.diagramProduct} href="/products/sentinel">
+                <ScanLine size={20} aria-hidden="true" />
+                <div>
+                  <strong>Sentinel <small>Beta</small></strong>
+                  <span>Review findings and evidence</span>
+                </div>
+              </Link>
             </div>
-            <div>
-              <Package size={24} aria-hidden="true" />
-              <strong>Compiled code</strong>
-              <span>JARs &amp; plugins</span>
+            <div className={styles.pathway}>
+              <div className={styles.pathwayInput}>
+                <Package size={18} aria-hidden="true" />
+                <span>Release artifact</span>
+              </div>
+              <ArrowRight className={styles.pathwayArrow} size={16} aria-hidden="true" />
+              <Link className={styles.diagramProduct} href="/products/protect">
+                <ShieldCheck size={20} aria-hidden="true" />
+                <div>
+                  <strong>Protect</strong>
+                  <span>Harden and license releases</span>
+                </div>
+              </Link>
             </div>
-          </div>
-          <div className={styles.connector} aria-hidden="true">
-            <span />↓<span />
-          </div>
-          <div className={styles.diagramProduct}>
-            <ScanLine size={22} aria-hidden="true" />
-            <div>
-              <strong>Bastion Sentinel</strong>
-              <span>Find &amp; understand vulnerabilities</span>
-            </div>
-            <small>Beta</small>
-          </div>
-          <div className={styles.connector} aria-hidden="true">
-            ↓
-          </div>
-          <div className={`${styles.diagramProduct} ${styles.diagramProtect}`}>
-            <ShieldCheck size={22} aria-hidden="true" />
-            <div>
-              <strong>Bastion Protect</strong>
-              <span>Harden &amp; license Java releases</span>
-            </div>
-            <small>Available</small>
-          </div>
-          <div className={styles.blueprintFooter}>
-            Architecture illustration · Products work independently
           </div>
         </div>
       </section>
@@ -214,10 +201,7 @@ export default function Landing() {
           </ol>
           <div className={styles.comparison} aria-label="Product comparison">
             <div>
-              <span className={styles.eyebrow}>Choose your starting point</span>
               <h3>
-                Different tasks.
-                <br />
                 Connected purpose.
               </h3>
             </div>

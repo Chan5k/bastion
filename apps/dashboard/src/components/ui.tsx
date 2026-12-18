@@ -8,6 +8,7 @@ import {
   useId,
   type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
@@ -627,6 +628,7 @@ export function Dialog({
   onClose,
   className = '',
   showHeader = true,
+  initialFocusRef,
 }: {
   open: boolean;
   title: string;
@@ -634,6 +636,7 @@ export function Dialog({
   onClose: () => void;
   className?: string;
   showHeader?: boolean;
+  initialFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -645,12 +648,13 @@ export function Dialog({
     }
     const trigger = document.activeElement;
     if (!dialog.open) dialog.showModal();
+    initialFocusRef?.current?.focus();
     return () => {
       if (dialog.open) dialog.close();
       if (trigger instanceof HTMLElement && trigger.isConnected)
         trigger.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [open, initialFocusRef]);
   return (
     <dialog
       ref={ref}

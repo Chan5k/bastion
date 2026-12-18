@@ -36,8 +36,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="auth-shell relative flex items-center justify-center">
-      <div className="grid-backdrop pointer-events-none absolute inset-0" />
+    <main className="auth-shell relative flex items-center justify-center">
       <div className="auth-layout">
         <section className="auth-intro">
           <Link href="/" className="landing-brand" aria-label="Bastion home">
@@ -45,25 +44,21 @@ export default function RegisterPage() {
             <span>Bastion</span>
           </Link>
           <div>
-            <div className="auth-kicker">New release workspace</div>
-            <h1>
+            <div className="auth-kicker">Bastion workspace</div>
+            <p className="auth-title">
               {product === 'sentinel'
                 ? 'Understand the code you depend on.'
                 : 'Build the release trail from day one.'}
-            </h1>
+            </p>
             <p>
               Keep protection profiles, validation results, private maps and distribution controls
               in one inspectable system.
             </p>
           </div>
-          <div className="auth-readout">
-            <i /> Original artifacts stay intact
-          </div>
         </section>
         <section className="auth-panel">
           <div>
-            <div className="auth-kicker">Workspace registration</div>
-            <h2 className="mt-3">Create your account.</h2>
+            <h1>Create your account</h1>
             <p className="mt-2 text-sm text-muted">
               {product === 'sentinel'
                 ? 'Start assessing Java source projects and compiled JARs.'
@@ -120,6 +115,6 @@ export default function RegisterPage() {
           </div>
         </section>
       </div>
-    </div>
+    </main>
   );
 }

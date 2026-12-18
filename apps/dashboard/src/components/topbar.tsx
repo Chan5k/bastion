@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { api, setActiveOrg } from '@/lib/api';
-import { Bell } from 'lucide-react';
+import { api, ApiRequestError, setActiveOrg } from '@/lib/api';
+import { Bell, LogOut } from 'lucide-react';
+import { WorkspaceSearch } from './workspace-search';
 import { Dialog } from '@/components/ui';
 import { workspacePath } from '@/lib/products';
 
@@ -17,6 +18,7 @@ interface Me {
   user: { name: string; email: string };
   organizations: Org[];
   isPlatformAdmin?: boolean;
+  platformRole?: string;
 }
 
 export function Topbar() {
@@ -27,10 +29,15 @@ export function Topbar() {
   const [orgs, setOrgs] = useState<Org[]>([]);
   const [active, setActive] = useState<string>('');
   const [notifications, setNotifications] = useState(false);
+  const [sessionError, setSessionError] = useState(false);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
 
   useEffect(() => {
+    let current = true;
     api<Me>('/auth/me')
       .then((data) => {
+        if (!current) return;
+        setSessionError(false);
         setMe(data);
         // The switcher shows only the organizations THIS account belongs to — even
         // for platform owners/admins, so it isn't bloated by every org on the
@@ -44,8 +51,16 @@ export function Topbar() {
         setActive(chosen);
         if (chosen) setActiveOrg(chosen);
       })
-      .catch(() => router.push(`/login?product=${product}`));
-  }, [router, product]);
+      .catch((error: unknown) => {
+        if (!current) return;
+        if (error instanceof ApiRequestError && (error.status === 401 || error.status === 403)) {
+          router.push(`/login?product=${product}`);
+        } else {
+          setSessionError(true);
+        }
+      });
+    return () => { current = false; };
+  }, [router, product, sessionAttempt]);
 
   const onOrgChange = (id: string) => {
     setActive(id);
@@ -61,8 +76,8 @@ export function Topbar() {
   const currentOrg = orgs.find((o) => o.id === active);
 
   return (
-    <header className="app-topbar flex items-center justify-between border-b border-border bg-[var(--surface)] px-4">
-      <div className="flex items-center gap-3">
+    <header className="app-topbar">
+      <div className="workspace-context">
         <label className="workspace-label">
           <span>Product</span>
           <select
@@ -71,17 +86,19 @@ export function Topbar() {
             value={product}
             onChange={(e) => router.push(workspacePath(e.target.value))}
           >
-            <option value="protect">Bastion Protect</option>
-            <option value="sentinel">Bastion Sentinel</option>
+            <option value="protect">Protect</option>
+            <option value="sentinel">Sentinel</option>
           </select>
         </label>
         <label className="workspace-label">
           <span>Organization</span>
           <select
+            disabled={!orgs.length}
             value={active}
             onChange={(e) => onOrgChange(e.target.value)}
             className="input max-w-56 py-1.5 text-sm"
           >
+            {!orgs.length && <option value="">Select organization</option>}
             {orgs.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -90,22 +107,23 @@ export function Topbar() {
           </select>
         </label>
         {currentOrg && (
-          <span className="rounded-md border border-border bg-[var(--surface-2)] px-2 py-0.5 text-xs capitalize text-muted">
+          <span className="workspace-role badge capitalize">
             {product === 'protect' ? currentOrg.plan : 'Sentinel'} · {currentOrg.role}
           </span>
         )}
         {me?.isPlatformAdmin && (
-          <span className="rounded-md border border-[var(--accent)] px-2 py-0.5 text-xs font-medium text-[var(--accent)]">
+          <span className="workspace-role badge text-accent">
             Platform Owner
           </span>
         )}
       </div>
-      <div className="flex items-center gap-3">
-        <span className="workspace-online">
-          <i /> Online
-        </span>
+      <div className="workspace-tools">
+        <WorkspaceSearch
+          sentinel={product === 'sentinel'}
+          staff={(me?.platformRole ?? 'user') !== 'user' || !!me?.isPlatformAdmin}
+        />
         <button
-          className="btn px-2 py-1.5"
+          className="btn workspace-icon"
           title="Notifications"
           aria-label="Notifications"
           onClick={() => setNotifications(true)}
@@ -113,14 +131,22 @@ export function Topbar() {
           <Bell size={17} aria-hidden="true" />
         </button>
         <div className="flex items-center gap-2">
-          <div className="user-avatar flex h-7 w-7 items-center justify-center text-xs font-medium">
+          <div className="user-avatar flex h-7 w-7 items-center justify-center text-xs font-medium" title={me?.user.name} aria-hidden="true">
             {me?.user.name?.[0]?.toUpperCase() ?? '?'}
           </div>
-          <button onClick={logout} className="text-sm text-muted hover:text-fg">
-            Sign out
+          <button onClick={logout} className="btn workspace-icon" title="Sign out" aria-label="Sign out">
+            <LogOut size={15} aria-hidden="true" />
           </button>
         </div>
       </div>
+      {sessionError && (
+        <div className="workspace-session-error error-state" role="alert">
+          Workspace details couldn’t load.
+          <button type="button" className="btn" onClick={() => setSessionAttempt((attempt) => attempt + 1)}>
+            Retry
+          </button>
+        </div>
+      )}
       <Dialog open={notifications} title="Notifications" onClose={() => setNotifications(false)}>
         <p className="text-sm text-muted">
           Build results and security events are available in your workspace activity.

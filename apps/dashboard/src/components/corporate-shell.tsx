@@ -6,7 +6,7 @@ import styles from './corporate.module.css';
 
 export function CorporateShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-theme="dark">
       <a href="#main" className={styles.skip}>
         Skip to content
       </a>

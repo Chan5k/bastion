@@ -1,14 +1,3 @@
-.sentinel-shell {
-  --accent: #67b4cc;
-  --accent-soft: #17303b;
-  --action: #27738a;
-  --action-hover: #20667b;
-}
-:root[data-theme='light'] .sentinel-shell {
-  --accent: #236c83;
-  --accent-soft: #dfedf2;
-  --action: #236c83;
-}
 .sentinel-intro {
   display: flex;
   align-items: center;
@@ -20,19 +9,22 @@
 .sentinel-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-block: 24px;
-}
-.sentinel-metrics article {
-  padding: 22px;
+  gap: 1px;
+  margin-block: 16px;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  background: var(--border);
+}
+.sentinel-metrics article {
+  padding: 14px;
   background: var(--surface);
 }
 .sentinel-metrics article strong {
   display: block;
   font-size: 28px;
-  margin-top: 12px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 .sentinel-metrics article span {

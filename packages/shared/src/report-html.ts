@@ -160,18 +160,18 @@ export function renderBuildReportHtml(input: BuildReportHtmlInput): string {
      faithful inversion, applied when the OS prefers light or a data-theme stamps it. */
   :root{
     --font-sans:'Inter',system-ui,sans-serif;--font-mono:'JetBrains Mono',ui-monospace,monospace;
-    --bg:#0b0d10;--surface:#121519;--surface-2:#171b20;--border:#23282f;--muted:#8b949e;--fg:#e6edf3;--accent:#4c8dff;--ok:#3fb950;--warn:#d29922;--danger:#f85149;--radius:8px;
+    --bg:#101113;--surface:#17191c;--surface-2:#1c1e22;--border:#33363c;--muted:#a5aab3;--fg:#f2f3f5;--accent:#9ebcf9;--ok:#72cc9d;--warn:#eab663;--danger:#fa8b86;--radius:6px;
     --ground:var(--bg);--ink:var(--fg);--hair:var(--border);--exposed:var(--danger);--protected:var(--ok);--bad:var(--danger);
     --exposed-soft:color-mix(in srgb,var(--danger) 16%,transparent);--protected-soft:color-mix(in srgb,var(--ok) 16%,transparent);
     --ok-soft:color-mix(in srgb,var(--ok) 14%,transparent);--warn-soft:color-mix(in srgb,var(--warn) 14%,transparent);--bad-soft:color-mix(in srgb,var(--danger) 14%,transparent);
     --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
   }
   @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
-    --bg:#f6f8fa;--surface:#fff;--surface-2:#f0f2f5;--border:#d8dee4;--muted:#59636e;--fg:#1f2328;--accent:#2563eb;--ok:#1a7f37;--warn:#9a6700;--danger:#cf222e;
+    --bg:#f3f4f6;--surface:#fff;--surface-2:#f4f5f7;--border:#d3d7de;--muted:#505d70;--fg:#13161c;--accent:#2855a2;--ok:#126843;--warn:#89500b;--danger:#ad332d;
     --shadow:0 1px 2px rgba(16,22,34,.05),0 8px 24px rgba(16,22,34,.06);
   }}
   :root[data-theme="light"]{
-    --bg:#f6f8fa;--surface:#fff;--surface-2:#f0f2f5;--border:#d8dee4;--muted:#59636e;--fg:#1f2328;--accent:#2563eb;--ok:#1a7f37;--warn:#9a6700;--danger:#cf222e;
+    --bg:#f3f4f6;--surface:#fff;--surface-2:#f4f5f7;--border:#d3d7de;--muted:#505d70;--fg:#13161c;--accent:#2855a2;--ok:#126843;--warn:#89500b;--danger:#ad332d;
     --shadow:0 1px 2px rgba(16,22,34,.05),0 8px 24px rgba(16,22,34,.06);
   }
   *{box-sizing:border-box}

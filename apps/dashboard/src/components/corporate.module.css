@@ -1,30 +1,7 @@
 .shell {
-  --bg: #09121e;
-  --surface: #101d2c;
-  --surface-2: #152438;
-  --border: #2a3a4d;
-  --control-border: #455c74;
-  --fg: #f1f5fa;
-  --muted: #b2bfce;
-  --faint: #93a5b9;
-  --accent: #78aaff;
-  --accent-fg: #071320;
-  --accent-soft: #1a2f4b;
-  --action: var(--accent);
-  --action-hover: #9cbfff;
-  --brand: var(--accent);
-  --brand-hover: #9cbfff;
-  --brand-muted: var(--accent-soft);
-  --border-strong: var(--control-border);
-  --text-primary: var(--fg);
-  --text-secondary: var(--muted);
-  --text-muted: var(--faint);
-  --background-secondary: #0d1927;
-  --border-subtle: var(--border);
-  --cyan: #8ac9d7;
   background: var(--bg);
   color: var(--fg);
-  color-scheme: dark;
+  color-scheme: var(--color-scheme);
   overflow: clip;
   font-family: var(--font-sans);
 }
@@ -36,7 +13,7 @@
 }
 .shell h1,
 .shell h2 {
-  font-family: 'Bahnschrift', var(--font-body-face), sans-serif;
+  font-family: var(--font-sans);
   font-weight: 500;
 }
 .shell p {
@@ -48,8 +25,8 @@
   scroll-margin-top: 100px;
 }
 .shell :focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 5px;
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
 }
 .container {
   width: min(1240px, calc(100% - 96px));
@@ -59,7 +36,7 @@
   position: fixed;
   top: 8px;
   left: 16px;
-  padding: 12px 20px;
+  padding: 8px 14px;
   background: var(--fg);
   color: var(--bg);
   z-index: 100;
@@ -82,9 +59,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  min-height: 46px;
-  padding: 12px 20px;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 14px;
   border: 1px solid var(--control-border);
   border-radius: 4px;
   color: var(--fg);
@@ -99,13 +76,13 @@
   border-color: var(--muted);
 }
 .primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--action);
+  border-color: var(--action);
   color: var(--accent-fg);
 }
 .primary:hover {
-  background: #9cbfff;
-  border-color: #9cbfff;
+  background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 .textLink {
   display: inline-flex;
@@ -135,7 +112,7 @@
 }
 .navInner {
   display: flex;
-  min-height: 85px;
+  min-height: 64px;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
@@ -223,7 +200,7 @@
 }
 .dropdownPanel em {
   font-style: normal;
-  color: var(--cyan);
+  color: var(--accent);
   font-size: 0.63rem;
   margin-left: 5px;
 }
@@ -264,7 +241,7 @@
   border-radius: 6px;
 }
 .drawer::backdrop {
-  background: #02060bbb;
+  background: var(--overlay);
 }
 .drawerHead {
   display: flex;
@@ -298,8 +275,8 @@
   grid-template-columns: 1.2fr 1fr;
   gap: 80px;
   align-items: center;
-  min-height: 670px;
-  padding-block: 94px 100px;
+  min-height: 595px;
+  padding-block: 82px 86px;
 }
 .hero h1 {
   margin-top: 28px;
@@ -314,131 +291,92 @@
   margin-top: 28px;
   font-size: 1rem;
 }
-.heroCopy .heroNote {
-  font-size: 0.72rem;
-  color: var(--faint);
-  margin-top: 24px;
-}
+/* A workbench panel with two independent artifact paths. */
 .blueprint {
   border: 1px solid var(--border);
-  background: #0c1826;
-  border-radius: 6px;
-  padding: 24px;
-  position: relative;
-}
-.blueprint::before,
-.blueprint::after {
-  content: '';
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  border-color: var(--accent);
-  border-style: solid;
-  pointer-events: none;
-}
-.blueprint::before {
-  left: -1px;
-  top: -1px;
-  border-width: 2px 0 0 2px;
-}
-.blueprint::after {
-  right: -1px;
-  bottom: -1px;
-  border-width: 0 2px 2px 0;
+  background: var(--surface);
+  border-radius: var(--radius);
 }
 .blueprintHeader {
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: var(--faint);
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  padding-bottom: 24px;
+  gap: var(--space-2);
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface-2);
+  color: var(--text-body);
+  font: 12px var(--font-mono);
 }
-.artifactRow {
+.pathways {
+  padding: 6px 14px;
+}
+.pathway {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  padding-top: 24px;
-}
-.artifactRow > div {
-  display: grid;
-  justify-items: center;
-  gap: 9px;
-  padding: 22px 8px;
-  border: 1px solid var(--border);
-}
-.artifactRow svg {
-  color: var(--muted);
-  margin-bottom: 5px;
-}
-.artifactRow strong {
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-.artifactRow span {
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  color: var(--faint);
-}
-.connector {
-  display: flex;
-  justify-content: center;
+  grid-template-columns: minmax(0, 0.9fr) auto minmax(0, 1.4fr);
   align-items: center;
-  height: 43px;
+  gap: var(--space-3);
+  padding-block: 14px;
+}
+.pathway + .pathway {
+  border-top: 1px solid var(--border-subtle);
+}
+.pathwayInput {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--text-body);
+  font: 12px/1.5 var(--font-mono);
+}
+.pathwayArrow {
   color: var(--faint);
-  font-family: var(--font-mono);
+}
+.pathwayInput svg,
+.diagramProduct svg {
+  flex: none;
+  color: var(--accent);
+  stroke-width: 1.75;
 }
 .diagramProduct {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 19px 16px;
-  border: 1px solid var(--control-border);
-  border-left: 3px solid var(--cyan);
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 66px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--side);
+  transition: background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease);
 }
-.diagramProduct > svg {
-  color: var(--cyan);
-  flex-shrink: 0;
-}
-.diagramProduct > div {
-  flex: 1;
+.diagramProduct:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 .diagramProduct strong,
 .diagramProduct span {
   display: block;
 }
 .diagramProduct strong {
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 580;
 }
 .diagramProduct span {
-  font-size: 0.65rem;
+  margin-top: 2px;
   color: var(--muted);
-  margin-top: 5px;
+  font-size: 12px;
 }
 .diagramProduct small {
-  color: var(--cyan);
-  font-family: var(--font-mono);
-  font-size: 0.56rem;
-}
-.diagramProtect {
-  border-left-color: var(--accent);
-  background: var(--surface);
-}
-.diagramProtect svg,
-.diagramProtect small {
   color: var(--accent);
+  font: 10px var(--font-mono);
 }
-.blueprintFooter {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.55rem;
-  color: var(--faint);
-  line-height: 1.8;
+@media (max-width: 420px) {
+  .pathways { padding-inline: 10px; }
+  .pathway { gap: var(--space-2); }
+  .pathwayInput {
+    display: grid;
+  }
 }
 .section {
   padding-block: 90px;
@@ -493,7 +431,7 @@
   white-space: nowrap;
 }
 .planned {
-  color: var(--cyan);
+  color: var(--accent);
 }
 .productCard h3 {
   font-size: 2rem;
@@ -520,7 +458,7 @@
 }
 .listCaption {
   font-size: 0.65rem;
-  color: var(--cyan);
+  color: var(--accent);
   margin-top: 24px;
   font-family: var(--font-mono);
 }
@@ -530,7 +468,7 @@
 .plannedMark {
   width: 5px;
   height: 5px;
-  border: 1px solid var(--cyan);
+  border: 1px solid var(--accent);
   flex-shrink: 0;
   margin-inline: 4px;
 }
@@ -545,10 +483,10 @@
 }
 .sentinelCard .eyebrow,
 .sentinelCard .productTop {
-  color: var(--cyan);
+  color: var(--accent);
 }
 .band {
-  background: #0d1927;
+  background: var(--side);
   border-block: 1px solid var(--border);
 }
 .lifecycle {
@@ -597,7 +535,7 @@
 }
 .comparison strong small {
   display: block;
-  color: var(--cyan);
+  color: var(--accent);
   font-weight: 400;
   font-size: 0.65rem;
   margin-top: 5px;
@@ -633,7 +571,7 @@
 }
 .pillars small {
   display: block;
-  color: var(--cyan);
+  color: var(--accent);
   font-size: 0.65rem;
   margin-top: 16px;
 }
@@ -654,7 +592,7 @@
   font-size: 0.85rem;
 }
 .terminal {
-  background: #070e17;
+  background: var(--side);
   border: 1px solid var(--border);
   border-radius: 5px;
   padding: 26px;
@@ -799,7 +737,7 @@
 .footer {
   padding-top: 60px;
   border-top: 1px solid var(--border);
-  background: #070f19;
+  background: var(--bg);
 }
 .footerTop {
   display: grid;
@@ -897,7 +835,7 @@
   margin-top: 12px;
 }
 .notice {
-  border-left: 2px solid var(--cyan);
+  border-left: 2px solid var(--accent);
   padding: 20px 24px;
   background: var(--surface);
   font-size: 0.85rem;
@@ -933,10 +871,6 @@
 }
 .plans :global(.landing-container) {
   width: min(1240px, calc(100% - 96px));
-}
-.sentinelIdentity {
-  --accent: #8ac9d7;
-  --accent-soft: #19303b;
 }
 @media (min-width: 1600px) {
   .hero {

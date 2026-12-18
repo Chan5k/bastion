@@ -49,11 +49,15 @@ async function sha256Hex(file: File): Promise<string> {
 export function UploadPanel({
   projectId,
   onUploaded,
+  onUploadStart,
 }: {
   projectId: string;
   onUploaded: (uploadId: string, analysis: AnalysisResult | null) => void;
+  onUploadStart?: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const inFlight = useRef(false);
+  const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [status, setStatus] = useState<string>('');
@@ -61,13 +65,17 @@ export function UploadPanel({
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
 
   const handle = async (file: File) => {
+    if (inFlight.current) return;
     setError(null);
-    setAnalysis(null);
     const ext = file.name.split('.').pop()?.toLowerCase();
     if (!['zip', 'apk', 'aab', 'jar', 'aar'].includes(ext ?? '')) {
       setError('Unsupported file type. Upload a .zip project, .apk, .aab, or a .jar/.aar library.');
       return;
     }
+    inFlight.current = true;
+    setUploading(true);
+    setAnalysis(null);
+    onUploadStart?.();
     try {
       setStatus('Requesting secure upload URL…');
       const { uploadId, upload } = await api<{ uploadId: string; upload: { url: string } }>(
@@ -104,6 +112,9 @@ export function UploadPanel({
       setProgress(null);
       setStatus('');
       setError(err instanceof ApiRequestError ? err.body.message : (err as Error).message);
+    } finally {
+      inFlight.current = false;
+      setUploading(false);
     }
   };
 
@@ -112,9 +123,10 @@ export function UploadPanel({
       <div
         role="button"
         tabIndex={0}
-        aria-label="Choose a project or library to upload"
+        aria-label="Choose an artifact to upload"
+        aria-disabled={uploading}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
+          if (!uploading && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault();
             inputRef.current?.click();
           }
@@ -129,7 +141,7 @@ export function UploadPanel({
           setDragging(false);
           if (e.dataTransfer.files[0]) void handle(e.dataTransfer.files[0]);
         }}
-        onClick={() => inputRef.current?.click()}
+        onClick={() => { if (!uploading) inputRef.current?.click(); }}
         className={`card flex cursor-pointer flex-col items-center justify-center gap-2 border-dashed px-6 py-12 text-center transition-colors ${
           dragging ? 'border-[var(--accent)] bg-[var(--surface-2)]' : ''
         }`}
@@ -143,17 +155,20 @@ export function UploadPanel({
         >
           <path d="M12 16V4M6 10l6-6 6 6M4 20h16" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <div className="text-sm font-medium">Drop your project, APK, AAB, or JAR/AAR library</div>
-        <div className="text-xs text-muted">
-          ZIP source · .apk/.aab · .jar/.aar library · encrypted at rest
-        </div>
+        <div className="text-sm font-medium">{uploading ? 'Uploading artifact…' : 'Choose a file or drop it here'}</div>
+        <div className="text-xs text-muted">Project ZIP, APK, AAB, JAR, or AAR</div>
         <input
           ref={inputRef}
           type="file"
           aria-label="Project or library file"
           accept=".zip,.apk,.aab,.jar,.aar"
           className="hidden"
-          onChange={(e) => e.target.files?.[0] && void handle(e.target.files[0])}
+          disabled={uploading}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) void handle(file);
+          }}
         />
       </div>
 

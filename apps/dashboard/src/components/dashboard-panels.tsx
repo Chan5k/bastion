@@ -22,6 +22,7 @@ export interface DashboardActivity {
 export function DashboardMetrics({
   stats,
   loading = false,
+  unavailable = false,
 }: {
   stats?: {
     projects: string;
@@ -30,11 +31,14 @@ export function DashboardMetrics({
     failed_builds_7d: string;
   };
   loading?: boolean;
+  unavailable?: boolean;
 }) {
   const value = (key: keyof NonNullable<typeof stats>) =>
-    loading ? '—' : Number(stats?.[key] ?? 0).toLocaleString();
+    loading ? <span className="stat-placeholder" aria-hidden="true" /> :
+      unavailable ? '—' : Number(stats?.[key] ?? 0).toLocaleString();
   return (
-    <div className="dashboard-metrics">
+    <div className="dashboard-metrics" aria-busy={loading}>
+      {loading && <span className="sr-only" role="status">Loading dashboard metrics</span>}
       <Stat label="Total projects" value={value('projects')} icon={Box} />
       <Stat label="Builds · last 30 days" value={value('builds_30d')} icon={FileCheck2} />
       <Stat label="Active licenses" value={value('active_licenses')} icon={KeyRound} tone="good" />
@@ -95,7 +99,7 @@ export function DashboardPanels({
   return (
     <div className="dashboard-panels">
       <DataPanel title="Recent builds" actions={allBuilds} className="recent-builds">
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Recent builds">
           {buildError ? (
             <p className="state-message">
               Recent builds are unavailable. Try loading the dashboard again.
@@ -149,7 +153,7 @@ export function DashboardPanels({
         </div>
       </DataPanel>
       <DataPanel
-        title="Protection activity"
+        title="Workspace activity"
         actions={
           <Link href={demo ? '/docs/security' : '/security'} className="panel-link">
             View all
@@ -202,7 +206,7 @@ export function DashboardPanels({
             >
               <div className="chart-grid">
                 <span>{max}</span>
-                <span>{Math.ceil(max / 2)}</span>
+                {max > 1 && <span>{max / 2}</span>}
                 <span>0</span>
               </div>
               <div className="chart-bars">

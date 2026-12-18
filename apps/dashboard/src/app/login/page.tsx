@@ -13,7 +13,7 @@ export default function LoginPage() {
   const [product, setProduct] = useProductChoice();
   const [mfaRequired, setMfaRequired] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
-  const [email, setEmail] = useState('owner@bastion.dev');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -42,8 +42,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="auth-shell relative flex items-center justify-center">
-      <div className="grid-backdrop pointer-events-none absolute inset-0" />
+    <main className="auth-shell relative flex items-center justify-center">
       <div className="auth-layout">
         <section className="auth-intro">
           <Link href="/" className="landing-brand" aria-label="Bastion home">
@@ -51,26 +50,22 @@ export default function LoginPage() {
             <span>Bastion</span>
           </Link>
           <div>
-            <div className="auth-kicker">Secure workspace access</div>
-            <h1>
+            <div className="auth-kicker">Bastion workspace</div>
+            <p className="auth-title">
               {product === 'sentinel'
                 ? 'Return to security intelligence.'
                 : 'Return to release control.'}
-            </h1>
+            </p>
             <p>
               {product === 'sentinel'
                 ? 'Review Java security findings, bytecode evidence and dependency intelligence.'
                 : 'Review protected artifacts, validation evidence, licenses and every decision attached to the build.'}
             </p>
           </div>
-          <div className="auth-readout">
-            <i /> Encrypted session boundary
-          </div>
         </section>
         <section className="auth-panel">
           <div>
-            <div className="auth-kicker">Operator sign in</div>
-            <h2 className="mt-3">Welcome back.</h2>
+            <h1>Sign in</h1>
             <p className="mt-2 text-sm text-muted">Use your Bastion account to continue.</p>
             <form onSubmit={submit} className="mt-7 space-y-4">
               <ProductChoice value={product} onChange={setProduct} />
@@ -137,6 +132,6 @@ export default function LoginPage() {
           </div>
         </section>
       </div>
-    </div>
+    </main>
   );
 }

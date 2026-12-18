@@ -18,10 +18,17 @@ type Scan = {
   report?: any;
   stages?: { name: string; status: string }[];
 };
-export function SentinelError({ error }: { error: unknown }) {
+export function SentinelError({
+  error,
+  retry,
+}: {
+  error: unknown;
+  retry?: () => void;
+}) {
   return error ? (
     <div className="error-state mb-5" role="alert">
       {error instanceof Error ? error.message : String(error)}
+      {retry && <button className="btn ml-3" onClick={retry}>Try again</button>}
     </div>
   ) : null;
 }
@@ -80,9 +87,13 @@ export function SentinelOverview() {
           </Link>
         }
       />
-      <SentinelError error={overview.error || scans.error || billing.error} />
+      <SentinelError
+        error={overview.error?.status === 500 ? 'Overview metrics are unavailable. Recent scans are still accessible below.' : overview.error}
+        retry={() => void overview.refetch()}
+      />
+      <SentinelError error={scans.error || billing.error} />
       {overview.loading && !overview.data ? (
-        <p className="state-message">Loading persisted scan activity…</p>
+        <p className="loading-state state-message" role="status">Loading scan activity…</p>
       ) : (
         overview.data && (
           <>
@@ -135,9 +146,6 @@ export function SentinelOverview() {
                 ) : (
                   <p>Scan activity will appear here after your first upload.</p>
                 )}
-                <p className="sentinel-note">
-                  Date and scans per day · persisted organization activity
-                </p>
               </section>
             </div>
           </>

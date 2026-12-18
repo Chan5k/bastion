@@ -3,21 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  Menu,
-  X,
-  BookOpen,
-  House,
-  Folder,
-  ScanLine,
-  CreditCard,
-  Code2,
-  Settings,
-  Users,
-} from 'lucide-react';
+import { Menu, X, BookOpen } from 'lucide-react';
 import { api } from '@/lib/api';
 import { BrandLockup } from '@/components/brand';
-import { APP_NAV, ADMIN_NAV_ITEM } from '@/components/navigation';
+import { navigationGroups } from '@/components/navigation';
 import { SidebarItem } from '@/components/ui';
 
 export function Sidebar() {
@@ -41,45 +30,32 @@ export function Sidebar() {
     media.addEventListener('change', close);
     return () => media.removeEventListener('change', close);
   }, []);
-  const productNav = sentinel
-    ? [
-        { href: '/sentinel', label: 'Overview', icon: House },
-        { href: '/sentinel/projects', label: 'Projects', icon: Folder },
-        { href: '/sentinel/new', label: 'New scan', icon: ScanLine },
-        { href: '/sentinel/billing', label: 'Sentinel billing', icon: CreditCard },
-        { href: '/sentinel/api-keys', label: 'Account API keys', icon: Code2 },
-        { href: '/sentinel/team', label: 'Organization team', icon: Users },
-        { href: '/sentinel/settings', label: 'Account settings', icon: Settings },
-      ]
-    : APP_NAV;
-  const nav = isStaff ? [...productNav, ADMIN_NAV_ITEM] : productNav;
+  const groups = navigationGroups(sentinel, isStaff);
   const content = (
     <>
       <Link href={sentinel ? '/sentinel' : '/overview'} className="app-brand">
         <BrandLockup />
       </Link>
       <nav aria-label="Application navigation">
-        {nav.map((item) => {
-          const active =
-            path === item.href || (item.href !== '/sentinel' && path.startsWith(item.href + '/'));
-          return (
-            <SidebarItem
-              key={item.href}
-              {...item}
-              active={active}
-              onNavigate={() => drawer.current?.close()}
-            />
-          );
-        })}
+        {groups.map(({ label, items }) => (
+          <div className="nav-group" key={label}>
+            <p>{label}</p>
+            {items.map((item) => (
+              <SidebarItem
+                key={item.href}
+                {...item}
+                active={path === item.href || (item.href !== '/sentinel' && path.startsWith(item.href + '/'))}
+                onNavigate={() => drawer.current?.close()}
+              />
+            ))}
+          </div>
+        ))}
       </nav>
       <div className="sidebar-footer">
         <Link href={sentinel ? '/docs/sentinel' : '/docs'} className="sidebar-item">
           <BookOpen size={17} aria-hidden="true" />
           Documentation
         </Link>
-        <p>
-          {sentinel ? 'Bastion Sentinel · Java analysis' : 'Bastion Protect · Release protection'}
-        </p>
       </div>
     </>
   );

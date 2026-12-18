@@ -296,7 +296,7 @@ export default function BuildDetailPage({ params }: { params: Promise<{ id: stri
       />
 
       {/* Tabs */}
-      <div className="mb-6 flex items-center gap-1 border-b border-border">
+      <div className="mb-6 flex flex-wrap items-center gap-1 border-b border-border">
         {build?.status === 'succeeded' && (
           <a
             href={`/api/builds/${id}/report/html`}
@@ -311,6 +311,7 @@ export default function BuildDetailPage({ params }: { params: Promise<{ id: stri
           <button
             key={t}
             onClick={() => setTab(t)}
+            aria-pressed={tab === t}
             className={`-mb-px flex items-center gap-2 border-b-2 px-3 py-2 text-sm capitalize transition-colors ${
               tab === t ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'
             }`}
