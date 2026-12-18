@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function SentinelProduct() {
   return (
     <CorporateShell>
-      <div className={styles.sentinelIdentity}>
+      <div>
         <section className={styles.container}>
           <div className={styles.productHero}>
             <span className={styles.eyebrow}>

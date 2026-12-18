@@ -85,6 +85,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
 
   return (
     <div className="public-docs-shell">
+      <a className="skip-link" href="#documentation">Skip to documentation</a>
       <header className="public-docs-header">
         <Link href="/" className="landing-brand" aria-label="Bastion home">
           <BrandMark className="landing-brand-mark" priority />
@@ -94,13 +95,13 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
           ← Documentation
         </Link>
       </header>
-      <div className="mx-auto max-w-3xl px-6 py-12">
+      <main id="documentation" tabIndex={-1} className="mx-auto max-w-3xl px-6 py-12">
         <div className="docs-kicker">Bastion / Documentation / {slug.replaceAll('-', ' ')}</div>
         <article
           className="doc mt-5 border-t border-border pt-3"
           dangerouslySetInnerHTML={{ __html: renderMarkdown(md) }}
         />
-      </div>
+      </main>
     </div>
   );
 }

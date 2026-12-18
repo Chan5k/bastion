@@ -276,6 +276,7 @@ function ProfilesInner() {
 
   const [config, setConfig] = useState<ProtectionConfig | null>(null);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Protection settings are determined by the customer's PLAN and managed by
@@ -347,7 +348,9 @@ function ProfilesInner() {
   };
 
   const save = async () => {
+    if (saving) return;
     setError(null);
+    setSaving(true);
     try {
       await api(`/profiles/${profile.id}`, { method: 'PUT', json: { config } });
       setSaved(true);
@@ -355,6 +358,8 @@ function ProfilesInner() {
       await refetch();
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -364,12 +369,13 @@ function ProfilesInner() {
         title="Protection Profiles"
         description="Configure protection, compatibility checks and runtime safeguards for each project."
         actions={
-          <button className="btn btn-primary" onClick={save}>
-            {saved ? 'Saved' : 'Save profile'}
+          <button className="btn btn-primary" onClick={save} disabled={saving}>
+            {saving ? 'Saving…' : saved ? 'Saved' : 'Save profile'}
           </button>
         }
       />
 
+      {saved && <span className="sr-only" role="status">Protection profile saved</span>}
       {!isPlatformAdmin && (
         <div className="mb-4 rounded-md border border-border bg-[var(--surface-2)] px-4 py-3 text-sm">
           <span className="font-medium capitalize">Your plan: {currentPlan}.</span>{' '}
@@ -407,13 +413,14 @@ function ProfilesInner() {
         </select>
       </div>
 
-      {/* Protection target */}
+      <h2 className="mb-3 text-base">Choose a target and preset</h2>
       <div className="mb-4">
         <div className="mb-1.5 text-xs uppercase tracking-wide text-muted">Protection target</div>
         <div className="flex gap-2">
           {TARGETS.map(([key, label, hint]) => (
             <button
               key={key}
+              aria-pressed={(config.target ?? 'android') === key}
               onClick={() =>
                 setConfig({
                   ...config,
@@ -445,7 +452,7 @@ function ProfilesInner() {
         />
       )}
 
-      {/* Preset selector */}
+      <h3 className="mb-2 text-sm text-muted">Protection preset</h3>
       {config.target === 'minecraft' ? (
         <div className="mb-4 flex gap-2">
           {(['minecraft_safe', 'minecraft_advanced', 'minecraft_maximum'] as const).map(
@@ -476,6 +483,7 @@ function ProfilesInner() {
           {['standard', 'strong', 'maximum', 'custom'].map((preset) => (
             <button
               key={preset}
+              aria-pressed={config.preset === preset}
               onClick={() =>
                 preset === 'custom' ? setConfig({ ...config, preset }) : applyPreset(preset)
               }
@@ -497,6 +505,7 @@ function ProfilesInner() {
         </div>
       )}
 
+      <h2 className="mb-3 mt-6 text-base">Fine-tune protection</h2>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card className="p-4">
           <div className="mb-3 text-sm font-semibold">Code protection</div>

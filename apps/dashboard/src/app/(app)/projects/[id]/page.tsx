@@ -157,15 +157,12 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
         description={p?.package_name ?? undefined}
         actions={
           <>
-            <button
-              onClick={() => setTab('licensing')}
-              className={`btn project-action-button ${tab === 'licensing' ? 'btn-primary' : ''}`}
-            >
-              Licensing
-            </button>
             <Link href={`/profiles?projectId=${id}`} className="btn project-action-button">
-              Protection
+              Configure protection
             </Link>
+            <button onClick={() => setTab('files')} className="btn btn-primary project-action-button">
+              Add artifact
+            </button>
           </>
         }
       />
@@ -175,13 +172,14 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
           <button
             key={t}
             onClick={() => setTab(t)}
+            aria-pressed={tab === t}
             className={`-mb-px border-b-2 px-3 py-2 text-sm capitalize transition-colors ${
               tab === t
                 ? 'border-accent font-medium text-fg'
                 : 'border-transparent text-muted hover:text-fg'
             }`}
           >
-            {t === 'licensing' ? 'Licensing' : t}
+            {t === 'files' ? 'Artifacts' : t}
           </button>
         ))}
       </div>
@@ -194,6 +192,15 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
         />
       )}
 
+      {tab === 'overview' && p && (
+        <div className="project-start card">
+          <div>
+            <h2>Protect a release</h2>
+            <p>Upload an artifact, select a protection profile, then review the build and its outputs.</p>
+          </div>
+          <button className="btn" onClick={() => setTab('files')}>Open artifacts</button>
+        </div>
+      )}
       {tab === 'overview' && (
         <div className="grid gap-4 md:grid-cols-2">
           <Card className="p-4">
@@ -228,8 +235,15 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
       {tab === 'files' && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr),var(--detail-width)]">
           <div>
+            <h2 className="mb-3 text-sm font-semibold">1. Upload an artifact</h2>
             <UploadPanel
               projectId={id}
+              onUploadStart={() => {
+                setUploadId(null);
+                setUploadKind(null);
+                setUploadAnalysis(null);
+                setError(null);
+              }}
               onUploaded={(uid, analysis) => {
                 setUploadId(uid);
                 setUploadKind(analysis?.kind ?? null);
@@ -238,14 +252,14 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             />
           </div>
           <Card className="h-fit p-4">
-            <div className="mb-3 text-sm font-semibold">Start protected build</div>
+            <div className="mb-3 text-sm font-semibold">2. Configure and run</div>
             <div className="space-y-3 text-sm">
               <div>
                 <label className="mb-1 block text-xs text-muted">Upload</label>
                 <div
                   className={`mono rounded-md border border-border px-2 py-1.5 text-xs ${uploadId ? '' : 'text-muted'}`}
                 >
-                  {uploadId ? `${uploadId.slice(0, 8)}… ready` : 'Upload a project first'}
+                  {uploadId ? `${uploadId.slice(0, 8)}… ready` : 'Waiting for an artifact'}
                 </div>
               </div>
               <div>
@@ -470,7 +484,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             </table>
           ) : (
             <div className="px-4 py-10 text-center text-sm text-muted">
-              No builds yet. Upload a project in the Files tab and start one.
+              No builds yet. Upload a project in the Artifacts tab and start one.
             </div>
           )}
         </Card>

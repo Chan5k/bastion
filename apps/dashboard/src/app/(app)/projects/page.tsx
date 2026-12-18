@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { api, ApiRequestError } from '@/lib/api';
+import { NewProjectButton } from '@/components/new-project-button';
+import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 import { Card, ConfirmDialog, EmptyState, Menu, PageHeader, StatusBadge } from '@/components/ui';
 
@@ -58,32 +59,13 @@ function scoreColor(score: number | null): string {
 
 export default function ProjectsPage() {
   const [status, setStatus] = useState<StatusFilter>('active');
-  const { data, loading, refetch } = useApi<{ projects: Project[] }>(`/projects?status=${status}`);
-  const [creating, setCreating] = useState(false);
-  const [name, setName] = useState('');
-  const [pkg, setPkg] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const { data, error: loadError, loading, refetch } = useApi<{ projects: Project[] }>(`/projects?status=${status}`);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<Sort>('updated');
   const [confirm, setConfirm] = useState<
     | { kind: 'trash' | 'purge'; project: Project }
     | null
   >(null);
-
-  const create = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    try {
-      await api('/projects', { method: 'POST', json: { name, packageName: pkg || undefined } });
-      setName('');
-      setPkg('');
-      setCreating(false);
-      setStatus('active');
-      await refetch();
-    } catch (err) {
-      setError(err instanceof ApiRequestError ? err.body.message : 'Failed to create project');
-    }
-  };
 
   const act = async (path: string, method: 'POST' | 'DELETE') => {
     await api(path, { method });
@@ -115,29 +97,8 @@ export default function ProjectsPage() {
       <PageHeader
         title="Projects"
         description="Each project holds its own protection profiles, builds, licenses and signing key."
-        actions={
-          <button className="btn btn-primary" onClick={() => setCreating((v) => !v)}>
-            New project
-          </button>
-        }
+        actions={<NewProjectButton />}
       />
-
-      {creating && (
-        <Card className="mb-4 p-4">
-          <form onSubmit={create} className="flex flex-wrap items-end gap-3">
-            <div className="flex-1">
-              <label className="mb-1 block text-xs text-muted" htmlFor="field-app--app--projects-page-tsx-1">Project name</label>
-              <input className="input" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Acme Wallet" id="field-app--app--projects-page-tsx-1" />
-            </div>
-            <div className="flex-1">
-              <label className="mb-1 block text-xs text-muted" htmlFor="field-app--app--projects-page-tsx-2">Package name (optional)</label>
-              <input className="input mono" value={pkg} onChange={(e) => setPkg(e.target.value)} placeholder="com.acme.wallet" id="field-app--app--projects-page-tsx-2" />
-            </div>
-            <button className="btn btn-primary">Create</button>
-            {error && <div className="error-state w-full text-sm text-[var(--danger)]">{error}</div>}
-          </form>
-        </Card>
-      )}
 
       {/* Tabs + controls */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -146,6 +107,7 @@ export default function ProjectsPage() {
             <button
               key={key}
               onClick={() => setStatus(key)}
+              aria-pressed={status === key}
               className={`-mb-px border-b-2 px-3 py-2 text-sm transition-colors ${
                 status === key ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'
               }`}
@@ -157,13 +119,15 @@ export default function ProjectsPage() {
         <div className="flex items-center gap-2">
           <input
             className="input h-9 w-48 px-3 text-sm"
-            placeholder="Search…"
+            placeholder="Search projects…"
+            aria-label="Search projects"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <select
             className="input h-9 w-auto px-3 text-sm"
             value={sort}
+            aria-label="Sort projects"
             onChange={(e) => setSort(e.target.value as Sort)}
           >
             <option value="updated">Last modified</option>
@@ -176,6 +140,12 @@ export default function ProjectsPage() {
 
       {loading ? (
         <Card className="loading-state state-message px-4 py-10  text-sm text-muted">Loading…</Card>
+      ) : loadError ? (
+        <EmptyState
+          title="Projects couldn’t load"
+          description={loadError.message}
+          action={<button className="btn" onClick={() => void refetch()}>Try again</button>}
+        />
       ) : projects.length ? (
         <div className="grid gap-3 md:grid-cols-2">
           {projects.map((p) => (
@@ -199,9 +169,7 @@ export default function ProjectsPage() {
           title={search ? 'No matching projects' : 'No projects yet'}
           description="Create a project, then upload your plugin jar, JVM artifact, APK or AAB to configure protection."
           action={
-            <button className="btn btn-primary" onClick={() => setCreating(true)}>
-              Create your first project
-            </button>
+            <NewProjectButton />
           }
         />
       )}

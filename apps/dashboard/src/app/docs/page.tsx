@@ -20,6 +20,7 @@ const SECTIONS: Array<[string, string, string]> = [
 export default function DocsIndex() {
   return (
     <div className="public-docs-shell">
+      <a className="skip-link" href="#documentation">Skip to documentation</a>
       <header className="public-docs-header">
         <Link href="/" className="landing-brand" aria-label="Bastion home">
           <BrandMark className="landing-brand-mark" priority />
@@ -29,7 +30,7 @@ export default function DocsIndex() {
           Back to platform
         </Link>
       </header>
-      <div className="mx-auto max-w-5xl px-6 py-16">
+      <main id="documentation" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-16">
         <div className="docs-hero mb-10 max-w-2xl pl-5">
           <div className="docs-kicker">Release operations manual</div>
           <h1 className="mt-3 text-3xl font-semibold">Documentation</h1>
@@ -50,7 +51,7 @@ export default function DocsIndex() {
             </Link>
           ))}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
+import './design-tokens.css';
 import './globals.css';
 import './bastion.css';
 import './licensing.css';
 import './plans.css';
-import { Inter, IBM_Plex_Mono } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 
 const body = Inter({ subsets: ['latin'], variable: '--font-body-face', display: 'swap' });
-const code = IBM_Plex_Mono({
+const code = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
   variable: '--font-code-face',
   display: 'swap',
 });
@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('bastion.theme');if(t){document.documentElement.setAttribute('data-theme',t)}}catch(e){}",
+              "try{var t=localStorage.getItem('bastion.theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}",
           }}
         />
       </head>

@@ -2,9 +2,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 128px;
-  height: 40px;
-  min-height: 40px;
+  min-height: var(--control-height);
   white-space: nowrap;
   flex-shrink: 0;
 }

@@ -32,13 +32,20 @@ function displayFormat(b: Build): string {
 }
 
 export default function BuildsPage() {
-  const { data, loading } = useApi<{ builds: Build[] }>('/builds');
+  const { data, error, loading, refetch } = useApi<{ builds: Build[] }>('/builds');
 
   return (
     <div>
       <PageHeader title="Builds" description="Every protection build across your projects." />
       <Card>
-        {loading ? (
+        {error && !loading ? (
+          <div className="state-message" role="alert">
+            <p>{error.message}</p>
+            <button type="button" className="btn mt-3" onClick={() => void refetch()}>
+              Retry loading builds
+            </button>
+          </div>
+        ) : loading ? (
           <div className="loading-state state-message px-4 py-10  text-sm text-muted">Loading…</div>
         ) : data?.builds.length ? (
           <table className="w-full text-sm">
@@ -95,7 +102,9 @@ export default function BuildsPage() {
             </tbody>
           </table>
         ) : (
-          <div className="state-message px-4 py-10  text-sm text-muted">No builds yet.</div>
+          <div className="state-message px-4 py-10 text-sm text-muted">
+            No protection builds yet. <Link className="text-accent hover:underline" href="/projects">Open a project</Link> to upload an artifact and start a build.
+          </div>
         )}
       </Card>
     </div>
